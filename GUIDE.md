@@ -59,6 +59,7 @@ blender-cli --python "$PWD/film/campus.py" -- full save all
 安装带 libx264 和 AAC 编码器的 FFmpeg 后运行以下命令。字幕默认使用 macOS 的宋体和 Arial，可通过 TITLE_FONT 和 LABEL_FONT 环境变量设置本地字体路径。
 
 ```sh
+python3 scripts/check_frames.py
 python3 film/score.py
 python3 film/stills.py
 python3 film/finish.py master
@@ -66,6 +67,8 @@ python3 film/finish.py short
 python3 film/finish.py web
 python3 scripts/check_media.py
 ```
+
+检查脚本会标出低对比度、黑块或帧间突变。可使用单帧模式复拍并核对预览，再替换对应帧。
 
 母版和十秒剪辑分别写到 .work/Zhuhai-40s.mp4 和 .work/Zhuhai-10s.mp4。网页版写到 docs/assets/zhuhai.mp4。Blender 工程只包含三维动画，双语标题和配乐在后期合成。十秒版从四段取景并使用单独的四小节乐句。
 
@@ -76,5 +79,6 @@ python3 scripts/check_media.py
 ```sh
 python3 -m playwright install chromium
 python3 scripts/check_web.py http://127.0.0.1:8136/ movie
+python3 scripts/check_pages.py
 python3 scripts/thumbnails.py
 ```

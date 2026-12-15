@@ -32,3 +32,24 @@ for i, n in enumerate([41, 178, 315, 406, 534, 653, 770, 929]):
         ],
         check=True,
     )
+
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(root / f"docs/assets/atlas-{i}.jpg"),
+            "-vf",
+            "scale=420:-2",
+            "-q:v",
+            "3",
+            "-frames:v",
+            "1",
+            "-update",
+            "1",
+            str(root / f"docs/assets/f{i}.jpg"),
+        ],
+        check=True,
+    )

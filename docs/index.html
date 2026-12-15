@@ -16,8 +16,10 @@
  <nav aria-label="浏览方式">
  <button data-mode="view" aria-pressed="true"><i data-ico="cube"></i>三维导览</button>
  <button data-mode="walk"><i data-ico="walk"></i>校园漫步</button>
+ <button data-mode="film"><i data-ico="film"></i>航拍短片</button>
  </nav>
  <div class="tools">
+ <a class="atlas" title="山海八景 · 校园图册" aria-label="校园图册" href="atlas.html"><i data-ico="photo"></i><span>图册</span></a>
  <button id="help" title="操作说明与模型下载" aria-label="操作说明与模型下载"><i data-ico="help"></i></button>
  <a class="repo" title="查看 GitHub 仓库" aria-label="查看 GitHub 仓库" href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener"><i data-ico="github"></i></a>
  <button id="full" title="全屏" aria-label="全屏"><i data-ico="full"></i></button>
@@ -62,7 +64,8 @@
  <p>这是一份非官方的中山大学珠海校区三维导览。根据校方公开地图和照片绘制，楼高、立面、绿化、周边建筑和通行条件为近似表达，仅供观赏。</p>
  <h3>三维导览</h3><p>拖动旋转，右键或双指平移，滚轮或捏合缩放。点地名或底部图卡跳转。右侧工具可调整方向、光照、标注与树木。</p>
  <h3>校园漫步</h3><p>按 WASD 或拖动左下摇杆移动，拖动画面环视。Shift 加速，R 回到起点。步行限于模型中可通行的区域。</p>
- <div class="actions"><button id="download">下载三维模型 · GLB</button></div>
+ <div class="film-guide"><h3>航拍短片</h3><p>点击图卡跳到对应段落。左右方向键切换位置，H 隐藏或恢复界面。</p></div>
+ <div class="actions"><button id="download">下载三维模型 · GLB</button><a href="assets/zhuhai.mp4" download>下载短片</a></div>
  <a href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener">项目与建模参考 ↗</a>
 </dialog>
 <script src="app.js" defer></script>

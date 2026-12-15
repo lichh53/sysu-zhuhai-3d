@@ -3,7 +3,6 @@ import {createWorld,modelData} from './world.js'
 import {views,walks,movie} from './places.js'
 
 const $=s=>document.querySelector(s)
-const byId=id=>document.getElementById(id)
 let screen='view',index=0,world=null
 const qs=new URLSearchParams(location.search)
 function param(name,n){const x=Number(qs.get(name));return Number.isInteger(x)&&x>=0&&x<n?x:0}
@@ -11,10 +10,15 @@ const last={view:param('view',views.length),walk:param('walk',walks.length),film
 const video=$('video'),guide=$('dialog'),cards=$('#cards')
 const num=i=>String(i).padStart(2,'0')
 const items=()=>({view:views,walk:walks,film:movie}[screen])
-const small=()=>matchMedia('(pointer:coarse)').matches
+const small=()=>matchMedia('(pointer:coarse), (max-width:650px)').matches
 function info(i,scroll=true){
  const entry=items()[i]
  index=i;last[screen]=i
+ const mode=screen==='film'?'shot':screen
+ const query=i?'?'+mode+'='+i:''
+ const hash=screen==='view'?'':'#'+screen
+ const link=location.pathname+query+hash
+ if(location.pathname+location.search+location.hash!==link)history.replaceState(null,'',link)
  $('#number').textContent=screen==='film'?'00:'+num(i*5)+' / 00:40':num(i+1)+' / '+num(items().length)
  $('#modeName').textContent={view:'导览机位',walk:'漫步起点',film:'影片章节'}[screen]
  $('h1').textContent=screen==='film'?entry[0]:entry[1]
@@ -24,14 +28,45 @@ function info(i,scroll=true){
  if(scroll)cards.scrollTo({left:card.offsetLeft-cards.offsetLeft-(cards.clientWidth-card.offsetWidth)/2,behavior:'smooth'})
 }
 function play(){video.play().catch(()=>{})}
+// Some static HTTP servers cannot satisfy byte ranges. On the first seek
+// in that case, turn one complete response into a local, seekable URL.
+let localSource=null, seekId=0, waiting=false
+async function seek(i){
+ const id=++seekId,t=i*5
+ const ranges=video.seekable
+ const canSeek=Array.from({length:ranges.length},(_,k)=>k)
+   .some(k=>ranges.start(k)<=t && ranges.end(k)>t)
+ if(video.readyState>0&&!canSeek&&!video.src.startsWith('blob:')){
+  waiting=true
+  video.pause()
+  $('#caption').textContent='正在准备章节跳转…'
+  try{
+   if(!localSource)localSource=fetch('assets/zhuhai.mp4').then(r=>{
+    if(!r.ok)throw Error('HTTP '+r.status)
+    return r.blob()
+   }).then(b=>URL.createObjectURL(b))
+   const url=await localSource
+   if(id!==seekId||screen!=='film')return
+   video.src=url
+  }catch{
+   localSource=null
+   if(id===seekId){waiting=false;$('#caption').textContent='无法切换章节，请检查网络后重试。'}
+   return
+  }
+ }
+ waiting=false
+ video.currentTime=t
+ info(i)
+ play()
+}
 function choose(i,instant=false){
  i=(i+items().length)%items().length
  info(i)
- if(screen==='film'){video.currentTime=i*5;play()}
+ if(screen==='film')seek(i)
  else world?.go(i,screen==='walk',instant)
 }
 function setScreen(next){
- if(screen==='film'&&next!=='film')video.pause()
+ if(screen==='film'&&next!=='film'){seekId++;waiting=false;video.pause()}
  screen=next;document.body.dataset.screen=next
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===next)
  $('#cinema').hidden=next!=='film'
@@ -40,7 +75,8 @@ function setScreen(next){
  items().forEach((a,i)=>{
   const b=document.createElement('button')
   const im=new Image()
-  im.alt='';im.src='assets/'+(screen==='walk'?'w'+i:'v'+(screen==='film'?a[2]:i))+'.jpg'
+  im.alt=''
+ im.src='assets/'+(screen==='film'?'f':screen==='walk'?'w':'v')+i+'.jpg'
   const span=document.createElement('span')
   span.textContent=(next==='film'?num(i*5)+'″  ':'')+a[0]
   b.append(im,span);b.onclick=()=>choose(i);cards.append(b)
@@ -56,9 +92,12 @@ function setScreen(next){
   choose(last[screen],true)
  }
 }
+video.onerror=()=>{
+ $('#caption').textContent='视频加载失败，请刷新重试或打开校园图册。'
+}
 video.ontimeupdate=()=>{
  const n=Math.min(movie.length-1,Math.floor(video.currentTime/5))
- if(screen==='film'&&n!==index)info(n)
+ if(!waiting&&screen==='film'&&n!==index)info(n)
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>setScreen(b.dataset.mode)
 $('#prev').onclick=()=>choose(index-1)
