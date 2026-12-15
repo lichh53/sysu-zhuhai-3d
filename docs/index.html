@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>山海之间 · 中山大学珠海校区 3D</title>
+<meta name="description" content="转动三维校园，从唐家湾走到海琴楼群，穿过碧海，沿教学楼看向图书馆。可观看 40 秒原创 Blender 短片。非官方校园模型。">
+<meta name="theme-color" content="#faf9f5">
+<meta property="og:image" content="https://lichh53.github.io/sysu-zhuhai-3d/assets/cover.jpg">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="./" aria-label="回到全景"><img src="mark.svg" alt=""><span>中山大学珠海校区<small>SYSU &nbsp; / &nbsp; ZHUHAI CAMPUS</small></span></a>
+ <nav aria-label="浏览方式">
+ <button data-mode="view" aria-pressed="true"><i data-ico="cube"></i>三维导览</button>
+ <button data-mode="walk"><i data-ico="walk"></i>校园漫步</button>
+ </nav>
+ <div class="tools">
+ <button id="help" title="操作说明与模型下载" aria-label="操作说明与模型下载"><i data-ico="help"></i></button>
+ <a class="repo" title="查看 GitHub 仓库" aria-label="查看 GitHub 仓库" href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener"><i data-ico="github"></i></a>
+ <button id="full" title="全屏" aria-label="全屏"><i data-ico="full"></i></button>
+ </div>
+</header>
+<main id="stage">
+ <div id="world" tabindex="0" aria-label="三维校园模型，可拖动旋转"></div>
+ <div id="pins"></div>
+ <aside id="side">
+  <button id="north" aria-label="正北朝上" title="正北朝上"><span>N</span><svg id="needle" viewBox="0 0 24 24"><path fill="#be6245" d="M12 1 18 14 12 11 6 14Z"/><path fill="#9aac9f" d="M12 23 6 14 12 11 18 14Z"/></svg></button>
+  <div class="tray">
+   <button id="plus" aria-label="放大" title="放大"><i data-ico="plus"></i></button>
+   <button id="minus" aria-label="缩小" title="缩小"><i data-ico="minus"></i></button>
+   <button id="home" aria-label="重置机位" title="重置机位 (R)"><i data-ico="reset"></i></button>
+  </div>
+  <div class="tray">
+   <button id="tag" aria-pressed="true" aria-label="地名标注" title="地名标注"><i data-ico="pin"></i></button>
+   <button id="light" aria-pressed="false" aria-label="切换日照与夕照" title="切换日照与夕照"><i data-ico="sun"></i></button>
+   <button id="trees" aria-pressed="true" aria-label="显示树木" title="显示树木"><i data-ico="tree"></i></button>
+  </div>
+ </aside>
+ <div class="notice" id="load" role="status">正在准备校园模型…</div>
+ <div id="stick" aria-label="拖动摇杆移动"><b></b></div>
+ <div id="hint">拖动旋转 &nbsp; · &nbsp; 滚轮缩放 &nbsp; · &nbsp; 右键平移</div>
+ <div id="cinema" hidden><video controls playsinline preload="none" poster="assets/cover.jpg" aria-label="山海之间，四十秒校园短片"></video></div>
+ <button id="restore" title="显示界面 (H)" aria-label="显示界面" hidden><i data-ico="grid"></i></button>
+</main>
+<footer>
+ <div id="info"><div class="tiny"><span id="number"></span><span id="modeName"></span></div>
+ <h1></h1><p id="caption"></p></div>
+ <div class="rail">
+ <button class="step" id="prev" aria-label="上一景"><i data-ico="left"></i></button>
+ <div id="cards" aria-label="切换机位"></div>
+ <button class="step" id="next" aria-label="下一景"><i data-ico="right"></i></button>
+ </div>
+ <button id="hide" title="隐藏界面 (H)" aria-label="隐藏界面"><i data-ico="down"></i></button>
+</footer>
+<dialog id="guide">
+ <button aria-label="关闭" id="close"><i data-ico="close"></i></button>
+ <div class="tiny">SYSU &nbsp; / &nbsp; ZHUHAI CAMPUS</div>
+ <h2>探索山海之间</h2>
+ <p>这是一份非官方的中山大学珠海校区三维导览。根据校方公开地图和照片绘制，楼高、立面、绿化、周边建筑和通行条件为近似表达，仅供观赏。</p>
+ <h3>三维导览</h3><p>拖动旋转，右键或双指平移，滚轮或捏合缩放。点地名或底部图卡跳转。右侧工具可调整方向、光照、标注与树木。</p>
+ <h3>校园漫步</h3><p>按 WASD 或拖动左下摇杆移动，拖动画面环视。Shift 加速，R 回到起点。步行限于模型中可通行的区域。</p>
+ <div class="actions"><button id="download">下载三维模型 · GLB</button></div>
+ <a href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener">项目与建模参考 ↗</a>
+</dialog>
+<script src="app.js" defer></script>
+</body></html>

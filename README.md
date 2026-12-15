@@ -1,0 +1,38 @@
+# 山海之间 · 中山大学珠海校区 3D
+
+从唐家湾向西看，沙滩后面是海琴楼群。走到湖边，红砖倒映在水面上。沿着公共教学楼向北，山脚的圆形图书馆就在眼前。
+
+**[进入三维校园](https://lichh53.github.io/sysu-zhuhai-3d/)　·　[校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk)**
+
+[![从唐家湾上空看海琴楼、湖水、公共教学楼和山谷](docs/assets/cover.jpg)](https://lichh53.github.io/sysu-zhuhai-3d/)
+
+本项目是独立制作的非官方校园模型。采用参数化场景制作三维导览与短片，包含校园建筑、绿地、山林、湖泊、沙滩和滨海道路。网页采用 Three.js，影片正在用 Blender Cycles 渲染。
+
+## 选一种看校园的方式
+
+| 入口 | 玩法 |
+| --- | --- |
+| [三维导览](https://lichh53.github.io/sysu-zhuhai-3d/) | 12 个机位。点击地名跳转，拖动旋转，右键平移，滚轮缩放。右侧工具可切换日照、标注和树木。 |
+| [校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk) | 6 个起点。按 WASD 移动，Shift 加速，拖动环视，R 回到起点。手机用左下摇杆移动。 |
+
+按左右方向键切换地点，按 H 收起界面。点右上角问号可下载可编辑的 GLB 模型。网页首次载入约需下载 10 MB 场景数据。
+
+## 在本地运行
+
+```sh
+git clone https://github.com/lichh53/sysu-zhuhai-3d.git
+cd sysu-zhuhai-3d
+python3 -m http.server 8136 --bind 127.0.0.1 --directory docs
+```
+
+用支持 WebGL 2 的浏览器打开 [本机预览](http://127.0.0.1:8136/)。修改网页时执行 `npm ci`、`npm test` 和 `npm run build`。
+
+- [生成指南](GUIDE.md) 包含建模、GLB 导出、相机分镜、配乐和视频编码的操作方法。
+- [建模依据](REFERENCES.md) 说明地图、建筑参考和简化之处。
+- [参与校正](CONTRIBUTING.md) 介绍如何反馈机位或建筑问题。
+
+## 说明与致谢
+
+模型参考校方公开资料人工绘制。校门、立面、地形、树木与周边街区经过简化，部分场馆按校园立体图表达。模型不能代替实地导航或测量。
+
+感谢 [quanfeifan/sysu-shenzhen-3d](https://github.com/quanfeifan/sysu-shenzhen-3d) 提供校园可视化的设计思路。珠海校区的模型、导览、分镜和配乐在本项目中独立制作。[Three.js 许可](licenses/three.txt)。

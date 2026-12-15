@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山海八景 · 中山大学珠海校区三维图册</title>
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}
+:root{color:#143d32;background:#fcfbf6;font:15px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0}
+a{color:inherit;text-underline-offset:5px;text-decoration-color:#b4b9a6}
+header,.identity,nav,figcaption,footer{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header,main,footer{max-width:1500px;margin:auto;padding-inline:6vw}
+header{height:90px}
+header a,nav a{text-decoration:none}
+.identity{font:700 21px "Songti SC",serif;gap:12px}
+.identity img{width:42px}
+.intro{padding:clamp(22px,5vw,82px) 0 4vw;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:20px}
+h1,h2{font-family:"Songti SC",STSong,serif;margin:0;font-weight:700}
+h1{font-size:clamp(46px,7vw,94px);line-height:1.25;letter-spacing:.1em}
+h2{font-size:27px}
+small{font:600 11px/2 Arial,sans-serif;letter-spacing:.2em;color:#377762}
+p{margin:0;color:#4e685e;max-width:38em}
+article{display:grid;grid-template-columns:1fr 1fr;gap:4.5vw 2.5vw}
+figure{margin:0;border-top:1px solid #bdc8bf;padding-top:16px}
+figure:first-child,figure:last-child{grid-column:1/-1}
+figure img{display:block;aspect-ratio:16/9;width:100%;border-radius:8px;background:#ccd9cf;object-fit:cover}
+figcaption{padding:11px 0;gap:12px}
+nav{font-size:13px;justify-content:flex-start;gap:23px;margin:16px 0 3px}
+nav a:hover,header a:hover{color:#c16339}
+figure p{font-size:15px}
+figure:first-child p,figure:last-child p{max-width:62em}
+footer{border-top:1px solid #bbc7bc;padding-block:28px;margin-top:70px;font-size:13px;flex-wrap:wrap}
+@media(max-width:720px){header{height:76px}.identity{font-size:17px;gap:7px}.identity img{width:32px}
+header>a:last-child{font-size:13px}article,.intro{grid-template-columns:1fr;gap:32px}.intro{gap:15px;padding-bottom:34px}nav{gap:17px}}
+</style></head>
+<body>
+<header><a class="identity" href="./"><img src="mark.svg" alt="">中山大学珠海校区</a><a href="./">返回三维导览 ↗</a></header>
+<main>
+<div class="intro"><div><small>SYSU ZHUHAI &nbsp; / &nbsp; CAMPUS ATLAS</small><h1>山海八景</h1></div>
+<p>先在唐家湾上空看海岸线，再走到拱廊下。绕过水边的树，沿教学楼一直向北，就能看见山脚的图书馆。<br>八张图均由三维模型渲染，点图可查看原尺寸。</p></div>
+<article id="album"></article>
+</main>
+<footer><span>非官方校园模型 · 建筑与景观均为近似表达</span><a href="https://github.com/lichh53/sysu-zhuhai-3d/blob/main/REFERENCES.md">建模依据与资料来源 ↗</a></footer>
+<script>
+const entries=[
+['唐家湾','TANGJIA BAY',9,'从海面望去，沙滩沿着滨海公路弯向北侧。最靠海的是海琴楼群，再往里是湖、草坪和一条横贯视野的长教学楼。'],
+['校门','CAMPUS GATE',1,'透过门洞可以看到两侧的红楼和尽头的教学楼。这里用匾额、石柱和绿瓦表现滨海入口，门楼细节为示意。'],
+['海琴楼群','HAIQIN COMPLEX',2,'从广场看，首层是一连串拱门。升到屋檐之上，才看清红楼围成的庭院。海琴二号的围楼设计延续了中大校园的红墙绿瓦。'],
+['碧海','BIHAI LAKE',3,'从西岸看，海琴楼群的轮廓分成上下两层。水面起了涟漪，笔直的窗框在倒影里弯成细线。'],
+['公共教学楼','TEACHING COMPLEX',4,'教学楼把校园划成两侧。画面左边是隐湖和球场，右边是草坪和田径场。顺着浅色屋顶向北看，尽头是圆形馆舍。'],
+['图书馆','CAMPUS LIBRARY',5,'校区立体图在教学楼北端标出了圆形图书馆。模型用一圈细柱托起深色屋顶，中央留出圆形天窗。'],
+['山谷望海','VALLEY TO SEA',8,'沿东西向的道路飞出山谷，屋顶和操场先后从下方掠过。越过教学楼，视线又回到海边。'],
+['山海之间','ZHUHAI CAMPUS',11,'从南侧向上拉远，把山谷、长教学楼和海琴楼群放在同一个画面里。切换到三维导览，试着把视角转向正北，沿海岸线找出刚才经过的地点。']
+]
+const album=document.querySelector('#album')
+entries.forEach(([name,en,view,desc],i)=>{
+ const fig=document.createElement('figure')
+ fig.id='scene'+i
+ const file='assets/atlas-'+i+'.jpg'
+ fig.innerHTML='<a href="'+file+'"><img loading="'+(i?'lazy':'eager')+'" alt="'+name+'三维渲染图" src="'+file+'"></a>'+
+ '<figcaption><h2>'+name+'</h2><small>0'+(i+1)+' &nbsp; / &nbsp; '+en+'</small></figcaption><p>'+desc+'</p>'+
+ '<nav><a href="./?view='+view+'">看三维机位 ↗</a><a href="./?shot='+i+'#film">观看此段 ↗</a><a href="'+file+'" download>下载大图 ↓</a></nav>'
+ album.append(fig)
+})
+</script></body></html>
