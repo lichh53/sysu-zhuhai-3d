@@ -16,7 +16,7 @@ with sync_playwright() as p:
     errors = []
     tab.on("pageerror", lambda e: errors.append(str(e)))
     tab.on("requestfailed", lambda r: print(r.url, r.failure))
-    tab.goto(urljoin(where, "atlas.html?v=3"), wait_until="domcontentloaded", timeout=90000)
+    tab.goto(urljoin(where, "atlas.html?v=4"), wait_until="domcontentloaded", timeout=90000)
     assert tab.locator("figure").count() == 8
     tab.wait_for_function(
         "document.querySelector('figure img').naturalWidth === 1920", timeout=60000

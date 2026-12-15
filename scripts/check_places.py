@@ -14,7 +14,7 @@ with sync_playwright() as p:
     page = browser.new_page(reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(where + "?v=3", wait_until="domcontentloaded", timeout=90000)
+    page.goto(where + "?v=4", wait_until="domcontentloaded", timeout=90000)
     page.wait_for_selector("#pins button:visible", timeout=90000)
     for width, height in [(1440, 900), (390, 844), (320, 620)]:
         page.set_viewport_size(dict(width=width, height=height))
@@ -29,7 +29,7 @@ with sync_playwright() as p:
             assert f"?view={i}" in page.url
             assert page.locator("#cards button[aria-current=true] img").evaluate("e=>e.naturalWidth>0")
             page.locator("#cards button").first.click()
-    page.goto(where + "atlas.html?v=3#scene5", wait_until="domcontentloaded", timeout=90000)
+    page.goto(where + "atlas.html?v=4#scene5", wait_until="domcontentloaded", timeout=90000)
     assert page.locator("#scene5 h2").inner_text() == venues[5]
     for i in venues:
         assert page.locator(f'#scene5 a[href="./?view={i}"]').count() == 1

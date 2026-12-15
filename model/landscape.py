@@ -1,4 +1,5 @@
 import math, random, numpy as np, os
+from streets import streets, bridge, portals, stops
 from math import sin, cos, pi, atan2, hypot, sqrt
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter, distance_transform_edt, map_coordinates
@@ -122,8 +123,8 @@ def road(ps, w=4.8, trees=True, curve=True, free=False):
     roads.append((ps, w, free))
     if trees:
         for s in [-1, 1]:
-            rows.extend(sample(ps, 4.25 if free else 4.6, s * (w * 0.5 + 1.65)))
-    if w >= 5:
+            rows.extend(sample(ps, 4.25 if free else 4.6, s * (w * 0.5 + 2.52)))
+    if free:
         for s in [-1, 1]:
             for x, y, t in sample(ps, 4.8, s * w * 0.25):
                 if random.random() < (0.39 if free else 0.095):
@@ -131,6 +132,7 @@ def road(ps, w=4.8, trees=True, curve=True, free=False):
 
 
 road(avenue, 13.8, True, True, True)
+# The perimeter road and city blocks are scenery, outside the walking graph.
 road(
     [
         (615, 1400),
@@ -138,12 +140,12 @@ road(
         (669, 960),
         (683, 834),
         (661, 738),
-        (609, 672),
-        (555, 660),
-        (470, 664),
+        (609, 681),
+        (555, 670),
+        (470, 666),
         (429, 648),
-        (417, 593),
-        (406, 550),
+        (414, 612),
+        (408, 601),
     ],
     7,
 )
@@ -154,143 +156,13 @@ road(
     True,
     True,
 )
-road(
-    [
-        (443, 558),
-        (554, 589),
-        (650, 616),
-        (760, 647),
-        (841, 669),
-        (930, 695),
-        (1007, 715),
-        (1050, 715),
-    ],
-    6.5,
-)
-road(
-    [
-        (953, 669),
-        (924, 661),
-        (844, 639),
-        (822, 627),
-        (817, 600),
-        (826, 547),
-        (857, 493),
-        (886, 446),
-        (896, 325),
-    ],
-    4.8,
-)
-road(
-    [
-        (820, 636),
-        (830, 663),
-        (819, 693),
-        (824, 734),
-        (839, 791),
-        (825, 827),
-        (782, 859),
-        (766, 889),
-    ],
-    4.1,
-)
-road([(781, 860), (744, 846), (711, 824), (710, 785), (721, 759)], 3.8)
-road(
-    [
-        (701, 840),
-        (705, 814),
-        (696, 766),
-        (684, 717),
-        (647, 679),
-        (606, 659),
-        (536, 663),
-        (468, 659),
-        (438, 644),
-        (427, 617),
-        (433, 564),
-        (445, 529),
-    ],
-    4.5,
-)
-road(
-    [
-        (910, 952),
-        (894, 882),
-        (882, 808),
-        (883, 758),
-        (894, 713),
-        (914, 666),
-        (940, 620),
-        (963, 577),
-    ],
-    6,
-)
-road(
-    [
-        (953, 940),
-        (953, 864),
-        (960, 806),
-        (977, 749),
-        (988, 710),
-        (1001, 655),
-        (1064, 578),
-        (1105, 517),
-        (1130, 416),
-        (1170, 200),
-    ],
-    4.5,
-)
-road([(893, 700), (885, 698), (877, 698)], 3.5, False)
-road([(886, 743), (971, 766)], 3, False, False)
-road([(883, 826), (953, 842)], 3, False, False)
-road([(895, 876), (951, 856)], 3, False, False)
-road([(912, 645), (977, 663), (1046, 676), (1080, 662)], 3, False, False)
-road([(606, 656), (621, 611), (642, 568), (653, 522), (663, 464), (668, 414)], 3.8)
-road([(563, 590), (576, 574), (630, 570), (716, 594), (753, 605)], 3)
-road(
-    [
-        (523, 583),
-        (509, 556),
-        (518, 523),
-        (545, 441),
-        (569, 409),
-        (605, 332),
-        (578, 294),
-        (536, 277),
-    ],
-    3.8,
-)
-road([(451, 567), (477, 585), (550, 607), (615, 625)], 3, False)
-road([(717, 635), (711, 590), (704, 517), (693, 474), (662, 459)], 3.6)
-road(
-    [
-        (710, 594),
-        (735, 566),
-        (763, 558),
-        (808, 554),
-        (831, 557),
-        (950, 612),
-        (1059, 662),
-        (1094, 668),
-    ],
-    5,
-)
-road(
-    [
-        (432, 576),
-        (415, 538),
-        (389, 511),
-        (355, 531),
-        (321, 566),
-        (332, 598),
-        (385, 606),
-        (426, 603),
-    ],
-    3,
-    False,
-)
-road([(637, 615), (658, 680), (675, 700), (688, 713)], 3, False)
-road([(681, 625), (669, 655), (664, 693)], 3, False)
+for width, center in streets:
+    if center != bridge:
+        road(center, width, trees=width >= 3.1, curve=False)
+road([(771, 895), (771, 908)], 4, False, False)
+road([(951, 935), (951, 952)], 4, False, False)
+road([(825, 545), (843, 502), (863, 468), (871, 385)], 3.5, True)
+road([(1001, 626), (1042, 582), (1105, 517), (1130, 416), (1170, 200)], 4.2, True)
 for i in range(9):
     x = 850 + i * 22
     road([(x, 303), (x + 7, 431), (x + 20, 491), (x - 5, 554 + (x - 850) * 0.54)], 2.1, False)
@@ -309,23 +181,12 @@ area([(994, 654), (1013, 615), (1071, 652), (1047, 699), (990, 698)], "#a7c86b",
 area([(912, 664), (988, 685), (980, 712), (901, 689)], "#a5c662", 250)
 for i in range(5):
     line([(998 + i * 4, 650), (1042 + i * 2, 693 - i * 7)], 1, "#b2cf73")
-for ps in [
-    [(781, 645), (800, 631), (790, 597), (767, 574)],
-    [(753, 638), (728, 616), (745, 580)],
-    [(780, 700), (807, 716), (824, 741), (806, 773), (810, 810), (795, 842)],
-    [(969, 736), (986, 759), (981, 791), (961, 809), (956, 849)],
-    [(954, 842), (974, 790), (1016, 731)],
-    [(777, 655), (796, 663), (821, 661)],
-    [(1010, 628), (1027, 662), (1062, 666)],
-    [(726, 729), (698, 751), (700, 773), (733, 794), (769, 818)],
-    [(812, 737), (776, 749), (732, 753), (712, 780)],
-    [(757, 629), (748, 585), (755, 560)],
-]:
-    line(smooth(ps), 1.8, path, 200)
+lakes = []
 
 
 def lake(ps):
-    ps = smooth(ps, True)
+    ps = smooth(ps, True, 14)
+    lakes.append(ps)
     line(ps, 7, "#739d54")
     line(ps, 3.9, path, 200)
     line(ps, 1.8, "#b5aa87", 200)
@@ -335,9 +196,9 @@ def lake(ps):
 
 lake(
     [
-        (834, 678),
-        (866, 683),
-        (882, 690),
+        (836, 677),
+        (866, 684),
+        (880, 691),
         (877, 716),
         (870, 750),
         (870, 802),
@@ -353,33 +214,37 @@ lake(
         (839, 813),
         (845, 780),
         (833, 737),
-        (826, 700),
+        (829, 700),
     ]
 )
 lake(
     [
-        (729, 640),
-        (752, 647),
-        (757, 673),
-        (750, 689),
-        (740, 695),
-        (729, 710),
+        (729, 645),
+        (744, 654),
+        (747, 673),
+        (743, 686),
+        (735, 694),
+        (721, 709),
         (707, 720),
-        (692, 708),
-        (692, 695),
-        (703, 671),
-        (718, 663),
+        (696, 707),
+        (696, 694),
+        (706, 672),
+        (719, 661),
     ]
 )
-lake([(395, 534), (406, 520), (427, 539), (423, 561), (417, 589), (392, 590), (386, 560)])
+lake([(395, 534), (406, 520), (427, 539), (423, 561), (417, 589), (396, 590), (390, 560)])
 lake([(725, 846), (747, 856), (761, 870), (762, 895), (746, 881)])
-for a, b in [((824, 688), (890, 703)), ((730, 859), (817, 885))]:
+for a, b in [bridge]:
     line([a, b], 3.2, "#fff2d7", 200)
 # Boulevard network
 for ps, w, fr in roads:
-    line(ps, w + 2.3, "#d6cfb8", 200)
+    line(ps, w + (2.3 if w >= 4 else 0.8), "#d6cfb8", 200)
 for ps, w, fr in roads:
-    line(ps, w, "#71797b" if fr else "#959991", 200)
+    pavement = "#727d81" if fr else "#989b93" if w >= 4 else "#e5d7b7"
+    line(ps, w, pavement, 200)
+    if not fr:
+        for x, y in ps:
+            area(disk(x, y, w / 2, 18), pavement, 200)
     if fr:
         line(ps, 1.45, "#c9bc95")
         line(ps, 1, "#759653")
@@ -389,11 +254,24 @@ for ps, w, fr in roads:
     if w > 4 and not fr:
         for x, y, t in sample(ps, 4):
             line([(x, y), pos(x, y, 1.9, 0, t)], 0.18, "#f6dfac")
-for x, y in [(908, 689), (824, 665), (622, 607), (982, 708), (610, 660), (706, 621), (895, 738)]:
-    area(disk(x, y, 5.25), pave, 200)
-    area(disk(x, y, 4.5), "#93958c")
-    area(disk(x, y, 2.45), plaza)
-    area(disk(x, y, 2.1), "#70a346")
+# Keep a clear centre through the meeting of the axis and the lake loop.
+for x, y in [(825, 663), (902, 684), (622, 607), (608, 661)]:
+    area(disk(x, y, 5.1), pave, 200)
+    area(disk(x, y, 4.4), "#93958c")
+    border0 = disk(x, y, 3.65)
+    line(border0 + [border0[0]], 0.22, "#f8e6bf")
+# The long blocks end at pedestrian crossings, painted below the buildings.
+for x, y, t in [
+    (789, 653.5, 0.27),
+    (835, 665.8, 0.27),
+    (709, 631, 0.27),
+    (884, 774, 1.64),
+    (891, 716, 1.7),
+    (668, 619, 0.28),
+    (635, 610.6, 0.28),
+]:
+    for k in range(-3, 4):
+        area(rect(*pos(x, y, 0, k * 0.66, t), 2, 0.34, t), "#f7f1db", 200)
 # beach promenade
 prom = [(x - 24, y) for x, y in shore]
 line(prom, 3, "#e2ca95", 200)
@@ -448,11 +326,11 @@ def court(x, y, t, w=8, d=13):
     line([pos(x, y, -w * 0.46, 0, t), pos(x, y, w * 0.46, 0, t)], 0.3, "#ede5cd")
 
 
-for x, y, m, n, t in [(729, 563, 3, 3, 0), (643, 653, 4, 3, 0.28), (849, 613, 2, 2, 0.37)]:
+for x, y, m, n, t in [(720, 562, 2, 3, 0), (640, 646, 4, 2, 0.28), (839, 614, 2, 2, 0.37)]:
     for i in range(m):
         for j in range(n):
             court(*pos(x, y, 8 * (i - (m - 1) / 2), 13 * (j - (n - 1) / 2), t), t)
-for x, y, w, d in [(681, 648, 13, 20), (670, 684, 12, 17)]:
+for x, y, w, d in [(681, 648, 13, 20), (672, 680, 12, 17)]:
     area(rect(x, y, w + 5, d + 5, 0.25), plaza, 200)
     area(rect(x, y, w, d, 0.25), "#2ebace")
     for i in range(6):
@@ -642,9 +520,7 @@ def wing(x, y, w, d, h, t=0, c=brick, rt=roof, rich=True, z=0, flat=False):
 def link(a, b, d, h, *args, **kw):
     dx = b[0] - a[0]
     dy = b[1] - a[1]
-    wing(
-        (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hypot(dx, dy) + 0.4, d, h, atan2(dy, dx), *args, **kw
-    )
+    wing((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hypot(dx, dy) + 0.4, d, h, atan2(dy, dx), *args, **kw)
 
 
 def quad(x, y, w, d, h, t, b=7, split=False, rich=True):
@@ -657,6 +533,7 @@ def quad(x, y, w, d, h, t, b=7, split=False, rich=True):
         wing(x, y, d - b, b, h - 0.85, t + pi / 2, rich=rich)
     for i in (-1, 1):
         u, v = pos(x, y, 0, i * (d + b) / 2, t)
+        built(*pos(u, v, 0, i * 1.4, t), 7.2, 3.1, t)
         box(u, v, 0, 6, 2, h - 0.5, brick, t)
         box(u, v, h - 0.55, 6.3, 2.4, 0.45, stone, t)
         for j in range(4):
@@ -764,6 +641,8 @@ for i in [-1, 1]:
         line([pos(990, 697, k, j * i, 0.26) for k in [-15, 15]], 0.28, "#a99980")
 for k in [-1, 1]:
     for j in range(-2, 3):
+        if j == -2:
+            continue
         x, y = pos(990, 697, j * 5.2, k * 9, 0.26)
         box(x, y, 0, 4, 1.28, 0.38, stone, 0.26)
         box(x, y, 0.39, 3.95, 1.24, 0.42, 0x54823E, 0.26)
@@ -824,7 +703,7 @@ finish("Haiqin")
 
 # Teaching complex and the two rotundas shown as planned on the 2024 campus map
 def rotunda(x, y, r, h):
-    built(x, y, r * 1.9, r * 1.9, 0)
+    occl.append(disk(x, y, r + 2))
     area(disk(x, y, r + 4), plaza, 255)
     cylinder(x, y, 0, r + 1, 1.2, stone, 64)
     cylinder(x, y, 1, r - 1, h - 1, glass, 64)
@@ -864,18 +743,44 @@ def rotunda(x, y, r, h):
         cylinder(x, y, h + 1.82, r * rad - 0.45, 0.08, 0x637D88, 48)
 
 
-for i in range(5):
-    x = 761.8 + i * 1.47
-    y = 584 + i * 37.4
-    wing(x, y, 36.9, 14, 8.7, 1.531, white, 0x73B1AE, True, flat=True)
+# Continuous upper gallery over three actual openings in the long block.
+# Only the solid segments at ground level are exported as colliders.
+def axis(y):
+    return 761.8 + (y - 584) * 0.0393
+
+
+def teaching_block(a, b):
+    y = (a + b) / 2
+    x = axis(y)
+    length = (b - a) * 1.00077
+    wing(x, y, length, 14, 8.7, 1.531, white, 0x73B1AE, True, flat=True)
     for j in (-1, 1):
         for lev in [2.8, 4.25, 5.75, 7.2]:
-            box(x + 7.11 * j, y, lev, 0.36, 36.75, 0.104, 0xBDB9AC, -0.04)
-        box(x + 6.19 * j, y, 8.9, 1.35, 36.55, 0.75, white, -0.04)
-        for k in range(7):
-            box(x + 7 * j + (k - 3) * 0.2, y + 5 * k - 15, 0, 1.2, 0.52, 9, white, -0.04)
-    box(x, y + 16.5, 0, 16.8, 3.2, 10, 0xCE7656, -0.04)
-    box(x, y + 16.5, 10, 17.1, 3.6, 0.4, white, -0.04)
+            box(x + 7.11 * j, y, lev, 0.36, length, 0.104, 0xBDB9AC, -0.04)
+        box(x + 6.19 * j, y, 8.9, 1.35, length, 0.75, white, -0.04)
+        for k in np.arange(a + 1.6, b - 0.9, 4.8):
+            box(axis(k) + 7 * j, k, 0, 1.2, 0.52, 9, white, -0.04)
+
+
+start = 565
+for y, width in portals:
+    teaching_block(start, y - width / 2)
+    x = axis(y)
+    start = y + width / 2
+    box(x, y, 3.9, 14.4, width + 0.55, 4.8, white, -0.04)
+    box(x, y, 8.7, 14.65, width + 0.7, 0.34, 0x73B1AE, -0.04)
+    for sign in (-1, 1):
+        box(x + 6.2 * sign, y, 8.9, 1.35, width + 0.6, 0.75, white, -0.04)
+        for z0 in (4.42, 5.84, 7.26):
+            box(x + 7.21 * sign, y, z0, 0.1, width - 0.6, 0.86, glass, -0.04)
+        for k in np.arange(-width / 2 + 0.25, width / 2, 2.18):
+            box(axis(y + k) + 7.28 * sign, y + k, 4.12, 0.14, 0.14, 4.36, stone, -0.04)
+        k = y + sign * (width / 2 + 0.88)
+        box(axis(k), k, 0, 16.3, 1.36, 10, 0xCE7656, -0.04)
+        box(axis(k), k, 10, 16.65, 1.6, 0.37, white, -0.04)
+    for k in [-4, 0, 4]:
+        box(x + k, y, 3.83, 0.38, width * 0.8, 0.068, 0xFFE0AC, -0.04)
+teaching_block(start, 752)
 rotunda(760, 543, 19.8, 11.3)  # 206, planned library
 rotunda(770, 777, 18.4, 10.6)  # 203, planned museum
 # 202, current library with two south-facing wings
@@ -890,7 +795,7 @@ wing(817, 585, 31, 4, 3.5, pi / 2, white, white, False, flat=True)
 wing(866, 624, 36, 23, 8, 0.37, stone, white, False, flat=True)
 for i in range(-3, 4):
     box(*pos(866, 624, i * 4.5, 0, 0.37), 8.25, 3.95, 21, 1.6 - 0.12 * i * i, 0xC0D7D6, 0.37)
-for x, y, w in [(853, 567, 31), (902, 594, 38), (877, 580, 13)]:
+for x, y, w in [(853, 567, 31), (899, 592, 27), (877, 580, 13)]:
     wing(x, y, w, 8, 23 if w > 20 else 7, 0.47, 0xC57557, 0x67837E)
 for i in range(7):
     wing(680 + 5 * sin(i * 0.65), 483 + i * 15, 21, 6.5, 10, -0.02, 0xF4CAAC, 0xBB7154, False)
@@ -899,16 +804,15 @@ for i in range(7):
 for i in range(7):
     wing(549 - i * 3.4, 435 + i * 15, 20, 6.4, 10, 0.17, 0xFFD1AD, 0xAF6050, False)
 for i in range(5):
-    x, y = pos(455, 550, 32 * i, 0, 0.28)
-    wing(x, y, 27, 8.4, 10, 0.28, brick, roof, False)
-    wing(x + 4, y + 10, 15, 6, 9, 0.28, brick, roof, False)
+    x, y = pos(454, 548, 32 * i, 0, 0.28)
+    wing(x, y, 19, 7.4, 10, 0.28, brick, roof, False)
 for x, y, w, d in [
     (476, 615, 17, 21),
-    (523, 630, 41, 21),
-    (560, 618, 33, 17),
-    (597, 634, 17, 26),
-    (493, 589, 43, 10),
-    (562, 545, 19, 12),
+    (521, 630, 35, 21),
+    (565, 624, 16, 15),
+    (597, 634, 14, 24),
+    (493, 584.6, 37, 7),
+    (564, 543, 18, 10),
 ]:
     quad(x, y, w, d, 9, 0.28, 5.5, False, False)
 for i in range(3):
@@ -1029,6 +933,17 @@ hills *= np.clip(dist / 8, 0, 1)
 hills += np.maximum(0, 1 - ((X - 777) / 55) ** 2 - ((Y - 771) / 58) ** 2) ** 2 * 3.6
 hills += np.clip((148 - Y) / 120, 0, 1) * (60 + 18 * noise(size, size, 50))
 hills -= 0.55
+# Cut the paths through the foothills and keep bridge approaches level.
+corridor = Image.new("L", (size, size))
+for w0, ps in streets:
+    ImageDraw.Draw(corridor).line(
+        [(int(x + offset), int(y + offset)) for x, y in ps],
+        fill=255,
+        width=round(w0 + 12),
+        joint="curve",
+    )
+gap = distance_transform_edt(np.asarray(corridor) == 0)
+hills = np.minimum(hills, -0.55 + gap**2 * 0.085)
 
 
 def high(x, y):
@@ -1117,8 +1032,15 @@ def palm(x, y, r):
 
 
 for i in [-1, 1]:
-    for j in [-2, -1, 1, 2]:
+    for j in [-1, 1, 2]:
         palm(*pos(990, 697, j * 5.2, i * 9, 0.26), 1.36)
+
+
+# Provide clearance even from overhanging branches at eye level.
+def on_path(x, y, margin):
+    return 0 <= x < 1320 and 0 <= y < 1320 and gap[round(y) + offset, round(x) + offset] < margin
+
+
 for x, y, t in rows:
     if not free(x, y) or high(x, y) > 0.3 or x > coast(y) - 15:
         continue
@@ -1147,7 +1069,7 @@ for x, y in rng.uniform([250, 85], [1240, 1290], (70000, 2)):
     )
 for x, y in rng.uniform([56, 65], [855, 1160], (47500, 2)):
     z = high(x, y)
-    if z < 0 or (704 < x < 835 and y > 685):
+    if z < 0 or on_path(x, y, 3) or (704 < x < 835 and y > 685):
         continue
     tree(x, y, z - 1.72, R(2.3, 5.8), wild, R(0.76, 1.22))
 for x, y in rng.uniform([728, 706], [830, 808], (530, 2)):
@@ -1159,10 +1081,11 @@ for x, y in rng.uniform([538, 980], [730, 1230], (3150, 2)):
 for x, y in rng.uniform([873, 68], [1190, 550], (4800, 2)):
     if free(x, y) and x < coast(y) - 68:
         tree(x, y, 0.2, R(1.1, 3.25), wild)
+# Paving, striped bridge deck and shallow, obstruction-free abutments.
 for j in range(37):
     x, y = pos(951, 790, j * 0.14, (j - 18) * 1.7, 0.225)
-    palm(x, y, 1.14) if j % 3 == 0 else None
-for a, b in [((730, 859), (817, 885)), ((824, 688), (890, 703))]:
+    palm(x, y, 1.14) if j % 3 == 0 and free(x, y) else None
+for a, b in [bridge]:
     dx = b[0] - a[0]
     dy = b[1] - a[1]
     t = atan2(dy, dx)
@@ -1170,26 +1093,58 @@ for a, b in [((730, 859), (817, 885)), ((824, 688), (890, 703))]:
         box(
             *pos((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0, j * 1.49, t),
             0,
-            hypot(dx, dy),
+            hypot(dx, dy) - 6,
             0.33,
             0.71,
             0xCBAC7A,
             t
         )
 # balustrades, lanterns and long walks
-for a, b in [((730, 859), (817, 885)), ((824, 688), (890, 703))]:
+for a, b in [bridge]:
     t = atan2(b[1] - a[1], b[0] - a[0])
     l = hypot(b[0] - a[0], b[1] - a[1])
-    box(*pos(*a, l / 2, 0, t), 0.03, l, 3.33, 0.19, 0xBDA681, t)
+    box(*pos(*a, l / 2, 0, t), 0.03, l - 5, 3.33, 0.19, 0xBDA681, t)
+    for i in np.arange(2.6, l - 2.6, 0.85):
+        box(*pos(*a, i, 0, t), 0.22, 0.038, 2.98, 0.008, 0x967957, t)
+    for tip, direction in [(a, 1), (b, -1)]:
+        poly(
+            [
+                (*pos(*tip, direction * u, v, t), h0)
+                for u, v, h0 in [
+                    (0, -1.52, 0.012),
+                    (0, 1.52, 0.012),
+                    (2.5, 1.52, 0.222),
+                    (2.5, -1.52, 0.222),
+                ]
+            ],
+            0xDBBF96,
+        )
     for j in [-1, 1]:
-        for i in range(int(l / 2)):
-            box(*pos(*a, i * 2, 1.52 * j, t), 0.67, 0.17, 0.17, 0.4, 0xF6DEB8, t)
-        box(*pos(*a, l / 2, 1.52 * j, t), 0.93, l, 0.19, 0.12, 0x815640, t)
-for ps, width, fast in roads[:16]:
+        for i in np.arange(3, l - 2.5, 2):
+            box(*pos(*a, i, 1.52 * j, t), 0.67, 0.17, 0.17, 0.4, 0xF6DEB8, t)
+        box(*pos(*a, l / 2, 1.52 * j, t), 0.93, l - 6, 0.19, 0.12, 0x815640, t)
+# Reserve an eye-level corridor around every route, including turns.
+from scipy.spatial import cKDTree
+
+spine = np.concatenate(
+    [
+        np.linspace(a, b, int(hypot(a[0] - b[0], a[1] - b[1]) * 4) + 2)
+        for _, ps in streets
+        for a, b in zip(ps, ps[1:])
+    ]
+)
+centre = cKDTree(spine)
+for ps, width, fast in roads:
+    if width < 4:
+        continue
     for x, y, t in sample(ps, 11, width / 2 + 0.54):
-        if 940 < x < 1010 and 679 < y < 716:
+        if (940 < x < 1010 and 679 < y < 716) or any(
+            hypot(x - a, y - b) < 5 for _, vertices in streets for a, b in vertices
+        ):
             continue
         if not (350 < x < 1100 and 458 < y < 935):
+            continue
+        if centre.query([x, y])[0] < 1.6:
             continue
         box(x, y, 0, 0.1, 0.1, 2.66, 0x3F5455)
         box(x, y, 2.66, 0.56, 0.5, 0.15, 0x364344, t)
@@ -1214,10 +1169,28 @@ for x, y, z, r, col, tall in list(forest):
         )
 # Clear the low east gate approach
 forest = [v for v in forest if not (996 < v[0] < 1022 and 697 < v[1] < 709)]
+clearance = centre.query(np.asarray(forest)[:, :2])[0]
+forest = [v for v, d in zip(forest, clearance) if v[2] > 1.6 or d > v[3] * 1.12 + 1.05]
 finish("Avenue")
 import json
 
+for side in (-1, 1):
+    for span in (3.36, 7.14):
+        footprints.append([*pos(990, 697, 0, span * side, 0.26), 1.32, 1.32, 0.26])
+    for j in range(-1, 3):
+        footprints.append([*pos(990, 697, j * 5.2, 9 * side, 0.26), 4, 1.28, 0.26])
+footprints.append([*pos(924, 786, 26, 0, 0.225), 7.6, 16, 0.225])
+footprints.extend([[681, 648, 13, 20, 0.25], [672, 680, 12, 17, 0.25]])
 Path("buildings.json").write_text(json.dumps(footprints))
+network = dict(
+    streets=streets,
+    stops=stops,
+    bridge=bridge,
+    lakes=[np.round(loop, 3).tolist() for loop in lakes],
+    ellipses=[[760, 543, 22.8, 22.8], [770, 777, 21.4, 21.4], [715, 744, 14, 16.24]],
+)
+Path("network.json").write_text(json.dumps(network, ensure_ascii=False, separators=(",", ":")))
+
 forest = np.array(forest)
 np.save("canopy.npy", forest)
 print("Trees", forest.shape, flush=True)
@@ -1271,47 +1244,11 @@ for x, y, t, r in [
     for j in [-1, 1]:
         line([pos(x, y, -2, j, t), pos(x, y, -11, 3.1 * j, t)], 0.36, "#c5eee3")
 finish("Sails")
-# Lake surfaces are separate meshes for reflected light.
-for ps in [
-    [
-        (834, 678),
-        (866, 683),
-        (882, 690),
-        (877, 716),
-        (870, 750),
-        (870, 802),
-        (873, 831),
-        (870, 842),
-        (848, 849),
-        (823, 871),
-        (803, 895),
-        (786, 899),
-        (780, 883),
-        (786, 862),
-        (812, 837),
-        (839, 813),
-        (845, 780),
-        (833, 737),
-        (826, 700),
-    ],
-    [
-        (729, 640),
-        (752, 647),
-        (757, 673),
-        (750, 689),
-        (740, 695),
-        (729, 710),
-        (707, 720),
-        (692, 708),
-        (692, 695),
-        (703, 671),
-        (718, 663),
-    ],
-    [(395, 534), (406, 520), (427, 539), (423, 561), (417, 589), (392, 590), (386, 560)],
-]:
+# The walk and the water surface use exactly the same four shorelines.
+for ps in lakes:
     from scipy.spatial import Delaunay
 
-    p = np.array(smooth(ps, True, 14))[:-1]
+    p = np.array(ps[:-1])
     tri = Delaunay(p).simplices
     for f in tri:
         u, v = p[f].mean(axis=0)

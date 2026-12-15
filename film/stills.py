@@ -1,6 +1,7 @@
 """Choose an unobstructed frame from each scene, retaining full resolution."""
 
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -32,6 +33,9 @@ for i, n in enumerate([41, 178, 315, 406, 534, 653, 770, 929]):
         ],
         check=True,
     )
+
+    if i == 0:
+        shutil.copyfile(root / "docs/assets/atlas-0.jpg", root / "docs/assets/cover.jpg")
 
     subprocess.run(
         [

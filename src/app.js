@@ -1,4 +1,7 @@
 import './icons.js'
+import {createPlanner} from './routes.js'
+import {timeText} from './map.js'
+import {pace} from './walk.js'
 import {createWorld,modelData} from './world.js'
 import {views,walks,movie} from './places.js'
 
@@ -6,8 +9,9 @@ const $=s=>document.querySelector(s)
 let screen='view',index=0,world=null
 const qs=new URLSearchParams(location.search)
 function param(name,n){const x=Number(qs.get(name));return Number.isInteger(x)&&x>=0&&x<n?x:0}
+let pending=null,currentTrip=null
 const last={view:param('view',views.length),walk:param('walk',walks.length),film:param('shot',movie.length)}
-const video=$('video'),guide=$('dialog'),cards=$('#cards')
+const video=$('video'),guide=$('#guide'),cards=$('#cards')
 const num=i=>String(i).padStart(2,'0')
 const items=()=>({view:views,walk:walks,film:movie}[screen])
 const small=()=>matchMedia('(pointer:coarse), (max-width:650px)').matches
@@ -61,12 +65,19 @@ async function seek(i){
  play()
 }
 function choose(i,instant=false){
+ pending=null
+ resetProgress()
  i=(i+items().length)%items().length
  info(i)
  if(screen==='film')seek(i)
  else world?.go(i,screen==='walk',instant)
 }
 function setScreen(next){
+ if(next!==screen){
+  pending=null
+  world?.cancelTrip()
+  resetProgress()
+ }
  if(screen==='film'&&next!=='film'){seekId++;waiting=false;video.pause()}
  screen=next;document.body.dataset.screen=next
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===next)
@@ -77,7 +88,7 @@ function setScreen(next){
   const b=document.createElement('button')
   const im=new Image()
   im.alt=''
- im.src='assets/'+(screen==='film'?'f':screen==='walk'?'w':'v')+i+'.jpg'
+  im.src='assets/'+(screen==='film'?'f':screen==='walk'?'w':'v')+i+'.jpg?v=4'
   const span=document.createElement('span')
   span.textContent=a[0]
   if(next==='film'){
@@ -137,7 +148,13 @@ $('#download').onclick=async()=>{
  finally{b.disabled=false}
 }
 window.onkeydown=e=>{
- if(e.metaKey||e.ctrlKey||e.altKey||guide.open||e.target===video)return
+ if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||e.target===video)return
+ if(e.code==='KeyM'&&screen!=='film'){openPlanner();return}
+ if(e.code==='Space'&&currentTrip&&!e.target.closest('button')){
+  e.preventDefault()
+  if(!e.repeat)world?.toggleTrip()
+  return
+ }
  if(e.code==='KeyH'||(e.code==='Escape'&&document.body.classList.contains('clean')))clean()
  if(e.code==='KeyR'&&screen!=='film')choose(index,true)
  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
@@ -149,17 +166,73 @@ let loading=false
 function startModel(){
  if(world||loading)return
  loading=true
- createWorld($('#world'),i=>choose(i)).then(w=>{
+ createWorld($('#world'),i=>choose(i),planner.position,showProgress).then(w=>{
  world=w
  if(screen!=='film')world.go(index,screen==='walk',true)
  else world.pause(true)
+ if(pending&&screen==='walk'){world.beginTrip(pending);pending=null}
  $('#load').hidden=true
 }).catch(e=>{
  console.error(e)
- $('#load').innerHTML='三维模型未能载入，请检查网络和 WebGL 2。<button>直接看短片 →</button> 或 <a href="atlas.html?v=3">看静态图册</a>'
+ $('#load').innerHTML='三维模型未能载入，请检查网络和 WebGL 2。<button>直接看短片 →</button> 或 <a href="atlas.html?v=4">看静态图册</a>'
  if(HAS_MOVIE)$('#load button').onclick=()=>setScreen('film')
  else $('#load').textContent='三维模型未能载入，请检查网络和 WebGL 2。'
 })
 
 }
+const planner=createPlanner(begin)
+let replay=null
+function begin(route){
+ last.walk=route.start
+ setScreen('walk')
+ planner.track(route)
+ if(!world)pending=route
+ else world.beginTrip(route)
+ const link='?walk='+route.start+'&to='+route.end+'#walk'
+ history.replaceState(null,'',location.pathname+link)
+ $('#world').focus({preventScroll:true})
+}
+function openPlanner(){
+ world?.clear()
+ const start=currentTrip?.route.start??last.walk
+ planner.open(start,currentTrip?.route.end)
+}
+function resetProgress(){
+ currentTrip=replay=null
+ planner.track(null)
+ $('#progress').hidden=true
+}
+function write(id,value){
+ const el=$(id)
+ if(el.textContent!==value)el.textContent=value
+}
+function showProgress(trip){
+ if(!trip){
+  if(screen==='walk')info(index,false)
+  resetProgress()
+  return
+ }
+ const {route,speed,d,paused,arrived}=trip
+ currentTrip=arrived?null:trip
+ $('#progress').hidden=false
+ write('#arrival',(arrived?'已到达 ':'前往 ')+walks[route.end][1])
+ $('#bar').value=arrived?100:100*d/route.length
+ write('#eta',arrived?'':timeText((route.length-d)/(speed*pace)))
+ write('#speed',speed+'×')
+ write('#pauseRoute',arrived?'再走一遍':paused?'继续':'暂停')
+ $('#speed').hidden=arrived
+ write('#endRoute',arrived?'完成':'结束漫步')
+ if(arrived){
+  info(route.end)
+  planner.track(null)
+  replay=route
+ }
+}
+$('#pauseRoute').onclick=()=>replay?begin(replay):world?.toggleTrip()
+$('#endRoute').onclick=()=>{world?.cancelTrip();resetProgress()}
+$('#speed').onclick=()=>{world?.speedUp();$('#world').focus({preventScroll:true})}
+$('#openMini').onclick=$('#openRoute').onclick=openPlanner
+const initialHash=location.hash
 setScreen(location.hash==='#film'&&HAS_MOVIE?'film':location.hash==='#walk'?'walk':'view')
+if(screen==='walk'&&qs.has('to'))planner.open(last.walk,param('to',walks.length))
+if(initialHash==='#map')openPlanner()

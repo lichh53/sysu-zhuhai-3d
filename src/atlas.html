@@ -48,7 +48,7 @@ const entries=[
 ['唐家湾','TANGJIA BAY',9,'从海面望去，沙滩沿着滨海公路弯向北侧。最靠海的是海琴楼群，再往里是湖、草坪和一条横贯视野的长教学楼。'],
 ['校门（示意）','CAMPUS GATE CONCEPT',1,'这里以中山广场一带为背景。匾额、石柱和绿瓦是为镜头设计的门楼，位置和造型均为示意。'],
 ['海琴楼群','HAIQIN COMPLEX',2,'从广场看，首层是一连串拱门。升到屋檐之上，才看清红楼围成的庭院。海琴二号的围楼设计延续了中大校园的红墙绿瓦。'],
-['若海','RUOHAI LAKE',3,'从西岸看，海琴楼群的轮廓分成上下两层。水面起了涟漪，笔直的窗框在倒影里弯成细线。'],
+['若海','RUOHAI LAKE',3,'从若海上空望向东岸的海琴楼群。镜头贴着水面向南，若海桥从右侧进入画面，连接西岸步道与海琴 4 号一侧。'],
 ['公共教学楼','TEACHING COMPLEX',4,'教学楼（校图 205）纵贯南北。西侧是隐湖，东侧是草坪和槿园运动场。顺着浅色屋顶向北看，尽头是规划图书馆。'],
 ['图书馆（规划）','PLANNED LIBRARY',5,'镜头对准教学楼北端的规划图书馆（206）。南端另一座圆形馆舍对应规划博物馆（203）。朝南门展开的 V 形楼才是现用图书馆（202）。'],
 ['山谷望海','VALLEY TO SEA',8,'沿东西向的道路飞出山谷，屋顶和操场先后从下方掠过。越过教学楼，视线又回到海边。'],
@@ -58,10 +58,16 @@ const album=document.querySelector('#album')
 entries.forEach(([name,en,view,desc],i)=>{
  const fig=document.createElement('figure')
  fig.id='scene'+i
- const file='assets/atlas-'+i+'.jpg'
+ const file='assets/atlas-'+i+'.jpg?v=4'
  fig.innerHTML='<a href="'+file+'"><img loading="'+(i?'lazy':'eager')+'" alt="'+name+'三维渲染图" src="'+file+'"></a>'+
  '<figcaption><h2>'+name+'</h2><small>0'+(i+1)+' &nbsp; / &nbsp; '+en+'</small></figcaption><p>'+desc+'</p>'+
  '<nav><a href="./?view='+view+'">看三维机位 ↗</a><a href="./?shot='+i+'#film">观看此段 ↗</a><a href="'+file+'" download>下载大图 ↓</a></nav>'
+ if(i===3||i===4){
+  const walk=document.createElement('a')
+  walk.href=i===3?'./?walk=1&to=14#walk':'./?walk=0&to=6#walk'
+  walk.textContent=i===3?'走过若海桥 ↗':'穿过教学楼 ↗'
+  fig.querySelector('nav').append(walk)
+ }
  if(i===5){
   const links=document.createElement('nav')
   links.innerHTML='<a href="./?view=12">对照规划博物馆 ↗</a><a href="./?view=13">查看现用图书馆 ↗</a>'

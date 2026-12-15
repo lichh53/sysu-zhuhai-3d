@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {views,walks,movie,labels} from '../src/places.js'
 import {floorAt} from '../src/walk.js'
-const boxes=JSON.parse(readFileSync('docs/assets/footprints.json'))
+const mask=gunzipSync(readFileSync('docs/assets/walk.bin'))
 test('model archive and embedded textures',()=>{
  const bin=gunzipSync(readFileSync('docs/assets/campus.bin'))
  assert.equal(bin.subarray(0,4).toString(),'glTF')
@@ -23,13 +23,13 @@ for(const [name,,,start,end] of walks){
  test('walk '+name,()=>{
   const [x,,z]=start,dx=end[0]-x,dz=end[2]-z
   const d=Math.hypot(dx,dz)
-  for(let i=0;i<4;i+=.1)assert.notEqual(floorAt(x+i*dx/d,z+i*dz/d,boxes),null)
+  for(let i=0;i<4;i+=.1)assert.notEqual(floorAt(x+i*dx/d,z+i*dz/d,mask),null)
  })
 }
 test('stay on the bridge and outside the northern rotunda',()=>{
- assert.equal(floorAt(760,543,boxes),null)
- assert.equal(floorAt(852,728,boxes),null)
- assert.equal(floorAt(857,695.5,boxes),.22)
+ assert.equal(floorAt(760,543,mask),null)
+ assert.equal(floorAt(852,728,mask),null)
+ assert.equal(floorAt(857,763,mask),.22)
 })
 test('each map pin points to its own site, with the three venue identities preserved',()=>{
  const sites=[

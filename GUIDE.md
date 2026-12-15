@@ -43,6 +43,14 @@ python3 model/export.py
 
 校名纹理已包含在仓库中。重制时可以向 `python3 model/sign.py` 传入本机中文字体文件的路径，在导出前执行。仓库没有附带系统字体。
 
+## 维护步行路网
+
+1. 在 `model/streets.py` 编辑道路折线、宽度、桥梁、教学楼开口和停靠点。共用坐标表示道路相接。道路交叉点由 `model/navigation.py` 在导出时补齐。模型中没有跨层分离的步行交叉口。
+2. 在 `model/landscape.py` 调整路边绿化、建筑占地或铺装。桥面落坡、栏杆退距、教学楼开口需与通行范围一致。修改桥面高度或坡长时还需核对 `src/walk.js`。建筑与湖岸边界直接由模型生成。
+3. 按上节运行建模和导出命令。地形、树木和街道设施的碰撞网格以 0.25 个模型单位为间隔采样，按位打包后用 gzip 压缩，写入 `docs/assets/walk.bin`，路网与湖岸写入 `docs/assets/network.json`，占地矩形写入 `docs/assets/footprints.json`。三个文件必须匹配同一版模型。
+4. 在 `src/places.js` 维护漫步方向和文字，在 `src/map.js` 校对图签位置。运行 `npm run build` 生成网页与仓库的 SVG 路线预览，再用缩略图脚本生成新增机位的图卡。执行 `npm test` 检查每条路的通行性和所有停靠点组合。
+5. 直接链接的例子为 `?walk=1&to=14#walk`。起终点按停靠点数组从零计数。路线按模型中的路段长度最短计算，不采用经纬度或实际距离。改变停靠点顺序会影响已分享的链接。
+
 ## 渲染与声音
 
 用 Blender 5.2 Cycles 测试。按本机配置使用支持后台模式、禁用自动执行且会在 Python 报错时退出的 Blender 命令行入口。以下示例使用 blender-cli。先生成模型，再试拍，最后才是整片渲染。
@@ -74,12 +82,13 @@ python3 scripts/check_media.py
 
 ## 交互检查
 
-保持本机预览服务运行，在另一个终端执行。网页检查访问 127.0.0.1，并将截图放入 .work/web。缩略图脚本会更新 docs/assets 中的 20 张机位图。
+保持本机预览服务运行，在另一个终端执行。网页检查访问 127.0.0.1，并将截图放入 .work/web。缩略图脚本会更新 docs/assets 中的 30 张机位图。
 
 ```sh
 python3 -m playwright install chromium
 python3 scripts/check_web.py http://127.0.0.1:8136/ movie
 python3 scripts/check_pages.py
 python3 scripts/check_places.py
+python3 scripts/check_routes.py
 python3 scripts/thumbnails.py
 ```

@@ -1,19 +1,21 @@
+import {partition} from './spatial.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {water} from './water.js'
-import {floorAt} from './walk.js'
+import {network, stepPosition, poseAt, pace} from './walk.js'
 import {views,walks,labels} from './places.js'
 const vec=a=>new T.Vector3(...a)
 const clamp=T.MathUtils.clamp
 const mobile=matchMedia('(max-width:810px)')
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-export async function modelData(){
- const response=await fetch('assets/campus.bin')
+async function unpack(url){
+ const response=await fetch(url)
  if(!response.ok)throw Error('HTTP '+response.status)
  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 }
-export async function createWorld(el,onPin){
+export const modelData=()=>unpack('assets/campus.bin?v=4')
+export async function createWorld(el,onPin,onPosition,onTrip){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile.matches?1.45:1.55))
  renderer.shadowMap.enabled=true
@@ -28,7 +30,11 @@ export async function createWorld(el,onPin){
  orbit.enableDamping=false;orbit.screenSpacePanning=false
  orbit.minTargetRadius=0
  orbit.cursor.set(744,0,680);orbit.maxTargetRadius=468
- const [data,boxes]=await Promise.all([modelData(),fetch('assets/footprints.json').then(r=>r.json())])
+ const [data,mask]=await Promise.all([modelData(),unpack('assets/walk.bin?v=4').then(buffer=>{
+  const bits=new Uint8Array(buffer)
+  if(bits.length*8!==network.grid.cols*network.grid.rows)throw Error('Incomplete walk mask')
+  return bits
+ })])
  const {scene:campus}=await new GLTFLoader().parseAsync(data,'')
  scene.add(campus)
  const trees=[]
@@ -47,10 +53,12 @@ export async function createWorld(el,onPin){
   o.castShadow=!surface && o.name!=='Mountains'
   o.receiveShadow=true
  })
+ partition(campus,trees)
  let walk=false,paused=false,dirty=true,dusk=false,showNames=true,selected=0
  let yaw=0,pitch=0,pointer=null,tween=null,stick=[0,0],last=0
  let width=1,height=1
  const keys=new Set()
+ let trip=null
  const hemi=new T.HemisphereLight(0xe4f3ff,0xb3ab94,1.78)
  const sun=new T.DirectionalLight(0xffedce,2.34)
  sun.target.position.set(794,0,686)
@@ -124,6 +132,7 @@ export async function createWorld(el,onPin){
   return [a0,t0]
  }
  function go(index,isWalk,instant=false){
+  cancelTrip()
   const prevWalk=walk;walk=isWalk;selected=index;orbit.enabled=!walk
   clear();resize()
   const [to,at]=point((walk?walks:views)[index])
@@ -144,7 +153,11 @@ export async function createWorld(el,onPin){
  }
  function clear(){tween=null;pointer=null;keys.clear();stick=[0,0]}
  function look(){
-  const d=vec([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)])
+  // A perfectly level, axis-aligned gaze puts whole edges on the
+  // camera plane in some WebGL rasterizers. Keep a tiny downward bias
+  // only at that singular orientation.
+  const p=Math.abs(pitch)<1e-5 && Math.abs(Math.sin(2*yaw))<1e-5 ? -.002 : pitch
+  const d=vec([Math.sin(yaw)*Math.cos(p),Math.sin(p),-Math.cos(yaw)*Math.cos(p)])
   camera.lookAt(d.add(camera.position));dirty=true
  }
  function move(dt){
@@ -153,17 +166,53 @@ export async function createWorld(el,onPin){
   if(!dx&&!dz)return
   const step=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?6:2.15)/Math.max(1,Math.hypot(dx,dz))
   const p=camera.position
-  const x=p.x+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step
-  const z=p.z+(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step
-  if(floorAt(x,p.z,boxes)!==null)p.x=x
-  if(floorAt(p.x,z,boxes)!==null)p.z=z
-  p.y=.87+(floorAt(p.x,p.z,boxes)??0)
+  cancelTrip()
+  const vx=(dx*Math.cos(yaw)+dz*Math.sin(yaw))*step
+  const vz=(dx*Math.sin(yaw)-dz*Math.cos(yaw))*step
+  p.set(...stepPosition(p.x,p.z,vx,vz,mask))
   dirty=true
  }
+ function cancelTrip(){
+  if(!trip)return
+  trip=null;onTrip(null)
+ }
+ function beginTrip(route){
+  clear()
+  trip={route,d:0,paused:false,speed:1}
+  yaw=poseAt(route,0,mask).yaw;pitch=0
+  advance(0)
+ }
+ function toggleTrip(){
+  if(trip){trip.paused=!trip.paused;onTrip(trip)}
+ }
+ function speedUp(){
+  if(trip){trip.speed=trip.speed===4?1:trip.speed*2;onTrip(trip)}
+ }
+ function advance(dt){
+  if(!trip||trip.paused)return
+  const {route,speed}=trip
+  trip.d=Math.min(route.length,trip.d+dt*speed*pace)
+  const next=poseAt(route,trip.d,mask)
+  if(!next){cancelTrip();return}
+  // Never cut a corner across a kerb or railing. Only the view turns
+  // ahead of each junction, the feet stay on the centre line.
+  const diff=next.yaw-yaw
+  const blend=1-Math.exp(-dt*9*Math.sqrt(speed))
+  yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*blend
+  pitch+=(-.015-pitch)*blend
+  camera.position.set(next.x,next.y,next.z)
+  look()
+  trip.arrived=trip.d===route.length
+  onTrip(trip)
+  if(trip.arrived)trip=null
+ }
  function draw(time){
-  const dt=clamp((time-last)/1000,0,.08);last=time
+  const dt=clamp((time-last)/1000,0,.2);last=time
   if(paused || document.hidden)return
-  if(walk)move(dt)
+  if(walk&&!document.querySelector('dialog[open]')){
+   move(Math.min(.08,dt))
+   advance(dt)
+  }
   if(tween){
    const {from,to,at,center,lift,start}=tween
    const t=clamp((time-start)/1080,0,1)
@@ -178,7 +227,8 @@ export async function createWorld(el,onPin){
   dirty=false
   const dist=walk?5:camera.position.distanceTo(orbit.target)
   scene.fog.near=dist*.61;scene.fog.far=dist+(walk?590:840)
-  camera.near=dist>200?1.4:.085;camera.updateProjectionMatrix()
+  camera.near=dist>200?1.4:.085;camera.far=walk?665:4600;camera.updateProjectionMatrix()
+  if(walk)onPosition(camera.position.x,camera.position.z,yaw)
   renderer.render(scene,camera)
   updatePins(dist)
  }
@@ -190,6 +240,7 @@ export async function createWorld(el,onPin){
  orbit.addEventListener('start',()=>{tween=null})
  el.addEventListener('pointerdown',e=>{
   if(!walk)return
+  if(trip&&!trip.paused)toggleTrip()
   el.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY]
  })
  el.addEventListener('pointermove',e=>{
@@ -234,5 +285,5 @@ export async function createWorld(el,onPin){
  el.append(renderer.domElement)
  go(0,false,true)
  renderer.setAnimationLoop(draw)
- return {go,control,data,pause(v){paused=v;dirty=true;clear()},clear}
+ return {go,control,data,beginTrip,cancelTrip,toggleTrip,speedUp,pause(v){paused=v;dirty=true;clear()},clear}
 }

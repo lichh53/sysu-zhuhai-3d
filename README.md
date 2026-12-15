@@ -1,6 +1,6 @@
 # 山海之间 · 中山大学珠海校区 3D
 
-从唐家湾向西看，沙滩后面是海琴楼群。走到湖边，红砖倒映在水面上。顺着公共教学楼向北，穿过山谷的风吹向槿园运动场。
+从唐家湾向西看，沙滩后面是海琴楼群。走到湖边，红砖倒映在水面上。沿着逸仙大道向西，从长教学楼下穿过去，路一直通向山谷。
 
 **[进入三维校园](https://lichh53.github.io/sysu-zhuhai-3d/)　·　[校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk)　·　[观看 40 秒短片](https://lichh53.github.io/sysu-zhuhai-3d/#film)　·　[山海八景图册](https://lichh53.github.io/sysu-zhuhai-3d/atlas.html)**
 
@@ -13,11 +13,25 @@
 | 入口 | 玩法 |
 | --- | --- |
 | [三维导览](https://lichh53.github.io/sysu-zhuhai-3d/) | 14 个机位。点击地名跳转，拖动旋转，右键平移，滚轮缩放。右侧工具可切换日照、标注和树木。 |
-| [校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk) | 6 个起点。按 WASD 移动，Shift 加速，拖动环视，R 回到起点。手机用左下摇杆移动。 |
+| [校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk) | 16 个起点。按 WASD 移动，Shift 加速，拖动环视，R 回到起点。手机用左下摇杆移动。 |
 | [航拍短片](https://lichh53.github.io/sysu-zhuhai-3d/#film) | 8 段镜头，配原创音乐。点击章节卡片可从指定地点开始观看。 |
 | [山海八景](https://lichh53.github.io/sysu-zhuhai-3d/atlas.html) | 查看和下载无字幕的 1080p 渲染图，或从图册返回对应的三维机位。无需 WebGL。 |
 
-按左右方向键切换地点，按 H 收起界面。地址栏会记住当前机位或影片章节，复制网址即可分享。点右上角问号可下载可编辑的 GLB 模型。网页首次载入约需下载 10 MB 场景数据。
+按左右方向键切换地点，按 H 收起界面。地址栏会记住当前机位或影片章节，复制网址即可分享。点右上角问号可下载可编辑的 GLB 模型。网页首次载入约需下载 11 MB 场景数据。
+
+## 选一条路走走
+
+点左上角的 **步行路线** 或按 **M**，选好起终点，点击“开始漫步”。橙色路线由模型路网计算。点击地图右下角的加号放大路口，拖动地图查看沿途建筑。你可以在小地图中看自己的位置和朝向，也可以点开它重新规划。
+
+[![若海桥连通海琴楼群和西岸步道，图中为模型路线](docs/assets/route.svg)](https://lichh53.github.io/sysu-zhuhai-3d/?walk=1&to=14#walk)
+
+| 推荐漫步 | 沿途 |
+| --- | --- |
+| [校门 → 逸仙大道](https://lichh53.github.io/sysu-zhuhai-3d/?walk=0&to=6#walk) | 从示意门楼出发，经若海北岸，穿过公共教学楼下的通道，进入山谷。 |
+| [海琴楼前 → 博物馆（规划）](https://lichh53.github.io/sysu-zhuhai-3d/?walk=1&to=14#walk) | 从沿海的红楼出发，走过若海桥，到达规划馆舍东侧。 |
+| [隐湖 → 南门方向](https://lichh53.github.io/sysu-zhuhai-3d/?walk=7&to=10#walk) | 绕过音乐厅，经现用图书馆前方，沿慧池和若海之间的道路向南。 |
+
+自动漫步可用 1×、2×、4×，按空格暂停或继续。拖动环视会暂停，按 WASD 或拖动摇杆可接管移动。路线时长仅按模型内的速度估计。模型为非官方示意，不提供实地通行建议。
 
 ## 教学楼南北两端的场馆
 

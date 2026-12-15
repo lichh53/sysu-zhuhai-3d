@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.spatial import ConvexHull
+from navigation import export_navigation
 
 root = Path(__file__).resolve().parents[1]
 data = root / ".work"
@@ -102,18 +103,26 @@ for name in ["Haiqin", "Teaching", "Bay", "Avenue", "Sails", "Lakes", "Mountains
         a = np.arange(ids.size).reshape(ids.shape)[:-1, :-1].ravel()
         k = ids.shape[1]
         f = np.concatenate([np.stack([a, a + k, a + 1], 1), np.stack([a + k, a + k + 1, a + 1], 1)])
+    if name == "Avenue":
+        ramps = c[f[:, 0]] == 0xDBBF96
+        triangles = v[f[ramps]]
+        normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+        inward = np.flatnonzero(ramps)[normals[:, 2] < 0]
+        f[inward] = f[inward, ::-1]
     if name == "Lakes":
         c = np.tile([62, 150, 163], (len(v), 1))
     add(name, v[:, [0, 2, 1]] * [1, 1, -1], f, color=c)
 uv = [[0, 1], [1, 1], [1, 0], [0, 0]]
 f = np.array([[0, 1, 2], [0, 2, 3]])
-add(
-    "Shore",
-    np.array([[0, 0, 1320], [1320, 0, 1320], [1320, 0, 0], [0, 0, 0]]),
-    f,
-    material("Plan", texture=data / "plan.png"),
-    uv=uv,
+# Smaller ground tiles keep the perspective-correct UV interpolation
+# stable near eye level in both hardware and software WebGL.
+xx, zz = np.meshgrid(np.linspace(0, 1320, 89), np.linspace(0, 1320, 89))
+floor = np.column_stack([xx.ravel(), np.zeros(xx.size), zz.ravel()])
+first = np.arange(xx.size).reshape(xx.shape)[:-1, :-1].ravel()
+tiles = np.concatenate(
+    (np.stack((first, first + 89, first + 1), 1), np.stack((first + 1, first + 89, first + 90), 1))
 )
+add("Shore", floor, tiles, material("Plan", texture=data / "plan.png"), uv=floor[:, [0, 2]] / 1320)
 add(
     "Horizon",
     np.array([[0, -0.6, 3450], [4500, -0.6, 3450], [4500, -0.6, -2250], [0, -0.6, -2250]]),
@@ -159,12 +168,11 @@ while len(buf) % 4:
 doc["buffers"] = [dict(byteLength=len(buf))]
 header = json.dumps(doc, separators=(",", ":")).encode()
 header += b" " * (-len(header) % 4)
-glb = (
-    struct.pack("<4sIII4s", b"glTF", 2, 28 + len(header) + len(buf), len(header), b"JSON") + header
-)
+glb = struct.pack("<4sIII4s", b"glTF", 2, 28 + len(header) + len(buf), len(header), b"JSON") + header
 glb += struct.pack("<I4s", len(buf), b"BIN\0") + buf
 (data / "Zhuhai.glb").write_bytes(glb)
 (assets / "campus.bin").write_bytes(gzip.compress(glb, compresslevel=7, mtime=0))
+export_navigation(data, assets, trees[keep])
 # Ground clearance checks are in map units.
 boxes = np.round(json.loads((data / "buildings.json").read_text()), 3).tolist()
 (assets / "footprints.json").write_text(json.dumps(boxes, separators=(",", ":")))

@@ -6,9 +6,9 @@
 <title>山海之间 · 中山大学珠海校区 3D</title>
 <meta name="description" content="转动三维校园，从唐家湾走到海琴楼群，在若海边眺望教学楼，分辨现用图书馆和两处规划馆舍。可观看 40 秒原创 Blender 短片。非官方校园模型。">
 <meta name="theme-color" content="#faf9f5">
-<meta property="og:image" content="https://lichh53.github.io/sysu-zhuhai-3d/assets/cover.jpg">
+<meta property="og:image" content="https://lichh53.github.io/sysu-zhuhai-3d/assets/cover.jpg?v=4">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
@@ -19,7 +19,7 @@
  <button data-mode="film"><i data-ico="film"></i>航拍短片</button>
  </nav>
  <div class="tools">
- <a class="atlas" title="山海八景 · 校园图册" aria-label="校园图册" href="atlas.html?v=3"><i data-ico="photo"></i><span>图册</span></a>
+ <a class="atlas" title="山海八景 · 校园图册" aria-label="校园图册" href="atlas.html?v=4"><i data-ico="photo"></i><span>图册</span></a>
  <button id="help" title="操作说明与模型下载" aria-label="操作说明与模型下载"><i data-ico="help"></i></button>
  <a class="repo" title="查看 GitHub 仓库" aria-label="查看 GitHub 仓库" href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener"><i data-ico="github"></i></a>
  <button id="full" title="全屏" aria-label="全屏"><i data-ico="full"></i></button>
@@ -28,6 +28,19 @@
 <main id="stage">
  <div id="world" tabindex="0" aria-label="三维校园模型，可拖动旋转"></div>
  <div id="pins"></div>
+ <button id="openRoute" class="map-button"><i data-ico="map"></i>步行路线</button>
+ <button id="openMini" aria-label="展开步行路线图">
+  <svg id="miniMap" role="img" aria-label="当前位置与朝向" viewBox="925 649 158 104">
+   <g id="miniGround"></g><g id="miniTrace"></g>
+   <g id="myPosition"><circle r="9" fill="#007b5d" opacity=".21"/><path d="M0 -8 5 5 0 3 -5 5Z" fill="#056551" stroke="white" stroke-width="1.8" stroke-linejoin="round"/></g>
+  </svg>
+  <span><i data-ico="map"></i>步行路线<i data-ico="right"></i></span>
+ </button>
+ <section id="progress" aria-label="自动漫步" hidden>
+  <div class="progress-top"><span id="arrival"></span><span id="eta"></span></div>
+  <progress id="bar" max="100" value="0" aria-label="路线进度"></progress>
+  <div class="progress-tools"><button id="pauseRoute">暂停</button><button id="speed" aria-label="切换速度">1×</button><button id="endRoute">结束漫步</button></div>
+ </section>
  <aside id="side">
   <button id="north" aria-label="正北朝上" title="正北朝上"><span>N</span><svg id="needle" viewBox="0 0 24 24"><path fill="#be6245" d="M12 1 18 14 12 11 6 14Z"/><path fill="#9aac9f" d="M12 23 6 14 12 11 18 14Z"/></svg></button>
   <div class="tray">
@@ -44,7 +57,7 @@
  <div class="notice" id="load" role="status">正在准备校园模型…</div>
  <div id="stick" aria-label="拖动摇杆移动"><b></b></div>
  <div id="hint">拖动旋转 &nbsp; · &nbsp; 滚轮缩放 &nbsp; · &nbsp; 右键平移</div>
- <div id="cinema" hidden><video controls playsinline preload="none" poster="assets/cover.jpg" aria-label="山海之间，四十秒校园短片"></video></div>
+ <div id="cinema" hidden><video controls playsinline preload="none" poster="assets/cover.jpg?v=4" aria-label="山海之间，四十秒校园短片"></video></div>
  <button id="restore" title="显示界面 (H)" aria-label="显示界面" hidden><i data-ico="grid"></i></button>
 </main>
 <footer>
@@ -70,12 +83,47 @@
   <li><a href="?view=12">203　博物馆（规划）</a> · 教学楼南端</li>
   <li><a href="?view=13">202　图书馆（现用）</a> · 南门附近</li>
  </ol>
- <p>圆形馆舍参考校方规划绘制。门楼和步行小桥为模型示意，不能据此判断现场通行情况。</p>
+ <p>圆形馆舍参考校方规划绘制。门楼、教学楼通道和若海桥细节为模型示意，不能据此判断现场通行情况。</p>
  <h3>三维导览</h3><p>拖动旋转，右键或双指平移，滚轮或捏合缩放。点地名或底部图卡跳转。右侧工具可调整方向、光照、标注与树木。</p>
- <h3>校园漫步</h3><p>按 WASD 或拖动左下摇杆移动，拖动画面环视。Shift 加速，R 回到起点。步行限于模型中可通行的区域。</p>
+ <h3>校园漫步</h3><p>点“步行路线”或按 M 选起点和终点，沿道路自动行走。空格暂停，拖动环视，按 WASD 或拖动左下摇杆接管移动。Shift 加速，R 回到起点。点小地图可以重新规划。</p>
  <div class="film-guide"><h3>航拍短片</h3><p>点击图卡跳到对应段落。左右方向键切换位置，H 隐藏或恢复界面。</p></div>
- <div class="actions"><button id="download">下载三维模型 · GLB</button><a href="assets/zhuhai.mp4?v=3" download>下载短片</a></div>
+ <div class="actions"><button id="download">下载三维模型 · GLB</button><a href="assets/zhuhai.mp4?v=4" download>下载短片</a></div>
  <a href="https://github.com/lichh53/sysu-zhuhai-3d" target="_blank" rel="noopener">项目与建模参考 ↗</a>
 </dialog>
-<script src="app.js?v=3" defer></script>
+<dialog id="routePlanner" aria-labelledby="routeTitle">
+ <div class="planner">
+  <div class="map-panel">
+   <svg id="routeMap" viewBox="300 382 790 592" aria-label="珠海校区步行路线示意图" xmlns="http://www.w3.org/2000/svg">
+    <g id="mapGround"></g><g id="routeLine"></g><g id="routePins"></g>
+   </svg>
+   <div class="map-zoom">
+    <button id="mapPlus" aria-label="放大路线图"><i data-ico="plus"></i></button>
+    <button id="mapMinus" aria-label="缩小路线图"><i data-ico="minus"></i></button>
+    <button id="mapReset" aria-label="显示完整路网"><i data-ico="reset"></i></button>
+   </div>
+   <div class="map-key"><b></b>所选路线<span>仅供模型漫步</span></div>
+   <div class="wind">N<svg viewBox="0 0 20 26"><path d="M10 0 18 24 10 19 2 24Z" fill="#075840"/><path d="M10 0V19L18 24Z" fill="#639c82"/></svg></div>
+  </div>
+  <div class="choices">
+   <div class="tiny">SYSU ZHUHAI &nbsp; / &nbsp; WALK</div>
+   <h2 id="routeTitle">步行路线</h2>
+   <p class="pickHint">点地图标记选终点，放大后可拖动。</p>
+   <div class="endpoints">
+    <label><span>起</span><select id="origin" aria-label="起点"></select></label>
+    <label><span>终</span><select id="destination" aria-label="终点"></select></label>
+    <button id="swapStops" title="交换起终点" aria-label="交换起终点"><i data-ico="swap"></i></button>
+   </div>
+   <strong class="reco">推荐路线</strong>
+   <div class="preset">
+    <button data-path="0,6"><span>沿逸仙大道穿过教学楼</span><i data-ico="right"></i></button>
+    <button data-path="1,14"><span>从海琴楼走过若海桥</span><i data-ico="right"></i></button>
+    <button data-path="7,10"><span>沿隐湖到南门方向</span><i data-ico="right"></i></button>
+   </div>
+   <button id="depart"><i data-ico="walk"></i>开始漫步<span id="planTime"></span></button>
+   <p class="map-note">时长按模型内默认速度估算，不能用于实地导航。</p>
+  </div>
+  <button aria-label="关闭路线图" id="closePlanner"><i data-ico="close"></i></button>
+ </div>
+</dialog>
+<script src="app.js?v=4" defer></script>
 </body></html>

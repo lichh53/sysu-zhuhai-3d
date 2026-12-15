@@ -248,7 +248,7 @@ mesh(
     np.array([[0, 1, 2], [0, 2, 3]]),
 )
 # The lake is a separate reflective surface with moving ripples.
-m = bpy.data.materials.new("Bihai • ripple reflection")
+m = bpy.data.materials.new("Ruohai • ripple reflection")
 m.use_nodes = True
 m.cycles.emission_sampling = "NONE"
 nodes = m.node_tree.nodes
