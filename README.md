@@ -1,6 +1,6 @@
 # 山海之间 · 中山大学珠海校区 3D
 
-从唐家湾向西看，沙滩后面是海琴楼群。走到湖边，红砖倒映在水面上。沿着公共教学楼向北，山脚的圆形图书馆就在眼前。
+从唐家湾向西看，沙滩后面是海琴楼群。走到湖边，红砖倒映在水面上。顺着公共教学楼向北，穿过山谷的风吹向槿园运动场。
 
 **[进入三维校园](https://lichh53.github.io/sysu-zhuhai-3d/)　·　[校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk)　·　[观看 40 秒短片](https://lichh53.github.io/sysu-zhuhai-3d/#film)　·　[山海八景图册](https://lichh53.github.io/sysu-zhuhai-3d/atlas.html)**
 
@@ -12,22 +12,32 @@
 
 | 入口 | 玩法 |
 | --- | --- |
-| [三维导览](https://lichh53.github.io/sysu-zhuhai-3d/) | 12 个机位。点击地名跳转，拖动旋转，右键平移，滚轮缩放。右侧工具可切换日照、标注和树木。 |
+| [三维导览](https://lichh53.github.io/sysu-zhuhai-3d/) | 14 个机位。点击地名跳转，拖动旋转，右键平移，滚轮缩放。右侧工具可切换日照、标注和树木。 |
 | [校园漫步](https://lichh53.github.io/sysu-zhuhai-3d/#walk) | 6 个起点。按 WASD 移动，Shift 加速，拖动环视，R 回到起点。手机用左下摇杆移动。 |
 | [航拍短片](https://lichh53.github.io/sysu-zhuhai-3d/#film) | 8 段镜头，配原创音乐。点击章节卡片可从指定地点开始观看。 |
 | [山海八景](https://lichh53.github.io/sysu-zhuhai-3d/atlas.html) | 查看和下载无字幕的 1080p 渲染图，或从图册返回对应的三维机位。无需 WebGL。 |
 
 按左右方向键切换地点，按 H 收起界面。地址栏会记住当前机位或影片章节，复制网址即可分享。点右上角问号可下载可编辑的 GLB 模型。网页首次载入约需下载 10 MB 场景数据。
 
+## 教学楼南北两端的场馆
+
+[中山大学珠海校区地图（2024 年 10 月）](https://www.sysu.edu.cn/images/map-zhuhai-2024-10.jpg)把两座圆形馆舍列为规划项目。片中 00:25 拍到的是北侧的 206。点击下图可在三维场景中对照。
+
+| 北 · 206 图书馆（规划） | 南 · 203 博物馆（规划） | 南门附近 · 202 图书馆（现用） |
+| --- | --- | --- |
+| [![槿园运动场以西，教学楼北端](docs/assets/v5.jpg)](https://lichh53.github.io/sysu-zhuhai-3d/?view=5) | [![教学楼南端的圆形建筑](docs/assets/v12.jpg)](https://lichh53.github.io/sysu-zhuhai-3d/?view=12) | [![朝南门展开的 V 形建筑](docs/assets/v13.jpg)](https://lichh53.github.io/sysu-zhuhai-3d/?view=13) |
+
+规划标注沿用所引校图，不代表最新施工进度或开放状态。各地点的地图编号及核对依据见[地名对照](REFERENCES.md)。
+
 ## 影片路线
 
-| [00:05 · 校门](https://lichh53.github.io/sysu-zhuhai-3d/?shot=1#film) | [00:10 · 海琴楼群](https://lichh53.github.io/sysu-zhuhai-3d/?shot=2#film) |
+| [00:05 · 校门（示意）](https://lichh53.github.io/sysu-zhuhai-3d/?shot=1#film) | [00:10 · 海琴楼群](https://lichh53.github.io/sysu-zhuhai-3d/?shot=2#film) |
 | --- | --- |
 | ![从广场走近校门](docs/assets/atlas-1.jpg) | ![从海琴楼拱廊升至屋檐](docs/assets/atlas-2.jpg) |
-| [00:15 · 碧海](https://lichh53.github.io/sysu-zhuhai-3d/?shot=3#film) | [00:20 · 公共教学楼](https://lichh53.github.io/sysu-zhuhai-3d/?shot=4#film) |
+| [00:15 · 若海](https://lichh53.github.io/sysu-zhuhai-3d/?shot=3#film) | [00:20 · 公共教学楼](https://lichh53.github.io/sysu-zhuhai-3d/?shot=4#film) |
 | ![临湖红楼和水中倒影](docs/assets/atlas-3.jpg) | ![公共教学楼与操场](docs/assets/atlas-4.jpg) |
-| [00:25 · 图书馆](https://lichh53.github.io/sysu-zhuhai-3d/?shot=5#film) | [00:30 · 山谷望海](https://lichh53.github.io/sysu-zhuhai-3d/?shot=6#film) |
-| ![山脚下的图书馆](docs/assets/atlas-5.jpg) | ![从教学楼向海面眺望](docs/assets/atlas-6.jpg) |
+| [00:25 · 图书馆（规划）](https://lichh53.github.io/sysu-zhuhai-3d/?shot=5#film) | [00:30 · 山谷望海](https://lichh53.github.io/sysu-zhuhai-3d/?shot=6#film) |
+| ![教学楼北端的规划图书馆](docs/assets/atlas-5.jpg) | ![从教学楼向海面眺望](docs/assets/atlas-6.jpg) |
 
 [![00:35 · 夕照下的校园全景](docs/assets/atlas-7.jpg)](https://lichh53.github.io/sysu-zhuhai-3d/?shot=7#film)
 

@@ -26,8 +26,8 @@ article{display:grid;grid-template-columns:1fr 1fr;gap:4.5vw 2.5vw}
 figure{margin:0;border-top:1px solid #bdc8bf;padding-top:16px}
 figure:first-child,figure:last-child{grid-column:1/-1}
 figure img{display:block;aspect-ratio:16/9;width:100%;border-radius:8px;background:#ccd9cf;object-fit:cover}
-figcaption{padding:11px 0;gap:12px}
-nav{font-size:13px;justify-content:flex-start;gap:23px;margin:16px 0 3px}
+figcaption{padding:11px 0;gap:6px;flex-wrap:wrap}
+nav{flex-wrap:wrap;font-size:13px;justify-content:flex-start;gap:23px;margin:16px 0 3px}
 nav a:hover,header a:hover{color:#c16339}
 figure p{font-size:15px}
 figure:first-child p,figure:last-child p{max-width:62em}
@@ -39,18 +39,18 @@ header>a:last-child{font-size:13px}article,.intro{grid-template-columns:1fr;gap:
 <header><a class="identity" href="./"><img src="mark.svg" alt="">中山大学珠海校区</a><a href="./">返回三维导览 ↗</a></header>
 <main>
 <div class="intro"><div><small>SYSU ZHUHAI &nbsp; / &nbsp; CAMPUS ATLAS</small><h1>山海八景</h1></div>
-<p>先在唐家湾上空看海岸线，再走到拱廊下。绕过水边的树，沿教学楼一直向北，就能看见山脚的图书馆。<br>八张图均由三维模型渲染，点图可查看原尺寸。</p></div>
+<p>先在唐家湾上空看海岸线，再走到拱廊下。穿过若海上空，顺着教学楼向北，看看校方规划图中的圆形馆舍。<br>八张图均由三维模型渲染，点图可查看原尺寸。</p></div>
 <article id="album"></article>
 </main>
-<footer><span>非官方校园模型 · 建筑与景观均为近似表达</span><a href="https://github.com/lichh53/sysu-zhuhai-3d/blob/main/REFERENCES.md">建模依据与资料来源 ↗</a></footer>
+<footer><a href="https://www.sysu.edu.cn/images/map-zhuhai-2024-10.jpg">校方地图 · 2024 年 10 月 ↗</a><span>非官方校园模型 · 建筑与景观均为近似表达</span><a href="https://github.com/lichh53/sysu-zhuhai-3d/blob/main/REFERENCES.md">建模依据与资料来源 ↗</a></footer>
 <script>
 const entries=[
 ['唐家湾','TANGJIA BAY',9,'从海面望去，沙滩沿着滨海公路弯向北侧。最靠海的是海琴楼群，再往里是湖、草坪和一条横贯视野的长教学楼。'],
-['校门','CAMPUS GATE',1,'透过门洞可以看到两侧的红楼和尽头的教学楼。这里用匾额、石柱和绿瓦表现滨海入口，门楼细节为示意。'],
+['校门（示意）','CAMPUS GATE CONCEPT',1,'这里以中山广场一带为背景。匾额、石柱和绿瓦是为镜头设计的门楼，位置和造型均为示意。'],
 ['海琴楼群','HAIQIN COMPLEX',2,'从广场看，首层是一连串拱门。升到屋檐之上，才看清红楼围成的庭院。海琴二号的围楼设计延续了中大校园的红墙绿瓦。'],
-['碧海','BIHAI LAKE',3,'从西岸看，海琴楼群的轮廓分成上下两层。水面起了涟漪，笔直的窗框在倒影里弯成细线。'],
-['公共教学楼','TEACHING COMPLEX',4,'教学楼把校园划成两侧。画面左边是隐湖和球场，右边是草坪和田径场。顺着浅色屋顶向北看，尽头是圆形馆舍。'],
-['图书馆','CAMPUS LIBRARY',5,'校区立体图在教学楼北端标出了圆形图书馆。模型用一圈细柱托起深色屋顶，中央留出圆形天窗。'],
+['若海','RUOHAI LAKE',3,'从西岸看，海琴楼群的轮廓分成上下两层。水面起了涟漪，笔直的窗框在倒影里弯成细线。'],
+['公共教学楼','TEACHING COMPLEX',4,'教学楼（校图 205）纵贯南北。西侧是隐湖，东侧是草坪和槿园运动场。顺着浅色屋顶向北看，尽头是规划图书馆。'],
+['图书馆（规划）','PLANNED LIBRARY',5,'镜头对准教学楼北端的规划图书馆（206）。南端另一座圆形馆舍对应规划博物馆（203）。朝南门展开的 V 形楼才是现用图书馆（202）。'],
 ['山谷望海','VALLEY TO SEA',8,'沿东西向的道路飞出山谷，屋顶和操场先后从下方掠过。越过教学楼，视线又回到海边。'],
 ['山海之间','ZHUHAI CAMPUS',11,'从南侧向上拉远，把山谷、长教学楼和海琴楼群放在同一个画面里。切换到三维导览，试着把视角转向正北，沿海岸线找出刚才经过的地点。']
 ]
@@ -62,6 +62,11 @@ entries.forEach(([name,en,view,desc],i)=>{
  fig.innerHTML='<a href="'+file+'"><img loading="'+(i?'lazy':'eager')+'" alt="'+name+'三维渲染图" src="'+file+'"></a>'+
  '<figcaption><h2>'+name+'</h2><small>0'+(i+1)+' &nbsp; / &nbsp; '+en+'</small></figcaption><p>'+desc+'</p>'+
  '<nav><a href="./?view='+view+'">看三维机位 ↗</a><a href="./?shot='+i+'#film">观看此段 ↗</a><a href="'+file+'" download>下载大图 ↓</a></nav>'
+ if(i===5){
+  const links=document.createElement('nav')
+  links.innerHTML='<a href="./?view=12">对照规划博物馆 ↗</a><a href="./?view=13">查看现用图书馆 ↗</a>'
+  fig.append(links)
+ }
  album.append(fig)
 })
 </script></body></html>

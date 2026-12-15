@@ -74,11 +74,12 @@ python3 scripts/check_media.py
 
 ## 交互检查
 
-保持本机预览服务运行，在另一个终端执行。网页检查访问 127.0.0.1，并将截图放入 .work/web。缩略图脚本会更新 docs/assets 中的 18 张机位图。
+保持本机预览服务运行，在另一个终端执行。网页检查访问 127.0.0.1，并将截图放入 .work/web。缩略图脚本会更新 docs/assets 中的 20 张机位图。
 
 ```sh
 python3 -m playwright install chromium
 python3 scripts/check_web.py http://127.0.0.1:8136/ movie
 python3 scripts/check_pages.py
+python3 scripts/check_places.py
 python3 scripts/thumbnails.py
 ```

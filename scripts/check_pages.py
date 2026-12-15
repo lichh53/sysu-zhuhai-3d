@@ -16,13 +16,13 @@ with sync_playwright() as p:
     errors = []
     tab.on("pageerror", lambda e: errors.append(str(e)))
     tab.on("requestfailed", lambda r: print(r.url, r.failure))
-    tab.goto(urljoin(where, "atlas.html"), wait_until="domcontentloaded", timeout=90000)
+    tab.goto(urljoin(where, "atlas.html?v=3"), wait_until="domcontentloaded", timeout=90000)
     assert tab.locator("figure").count() == 8
     tab.wait_for_function(
         "document.querySelector('figure img').naturalWidth === 1920", timeout=60000
     )
     tab.screenshot(path=images / "atlas.jpg", quality=86)
-    tab.locator("#scene2 nav a").nth(1).click(timeout=90000)
+    tab.locator("#scene5 nav a").nth(1).click(timeout=90000)
     tab.wait_for_selector("video", timeout=60000)
     print(
         "chapter",
@@ -37,9 +37,10 @@ with sync_playwright() as p:
         "document.querySelector('video').duration===40", timeout=70000
     )
     tab.wait_for_function(
-        "document.querySelector('video').currentTime>10.05", timeout=70000
+        "document.querySelector('video').currentTime>26.0", timeout=70000
     )
     tab.locator("video").evaluate("v=>v.pause()")
+    assert tab.locator("h1").inner_text() == "图书馆（规划）"
     tab.screenshot(path=images / "film.jpg", quality=88)
     assert tab.locator("canvas").count() == 0
     tab.set_viewport_size({"width": 390, "height": 844})

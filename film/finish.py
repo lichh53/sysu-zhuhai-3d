@@ -26,8 +26,6 @@ def typeset(i):
     title, subtitle = shots[i][:2]
     if i == 0:
         title, subtitle = "中山大学珠海校区", "SUN YAT-SEN UNIVERSITY    /    ZHUHAI"
-    if i == 1:
-        subtitle = "CAMPUS GATE"
     if i == 7:
         subtitle = "FROM THE HILLS TO THE SEA"
     y, x = np.ogrid[:480, :1080]

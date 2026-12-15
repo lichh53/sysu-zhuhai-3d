@@ -25,8 +25,11 @@ nav svg{width:17px;height:17px}
 #world:active{cursor:grabbing}
 #pins{pointer-events:none;overflow:hidden}
 #pins button{position:absolute;top:0;left:0;font-size:13px;background:#fffffaf7;box-shadow:0 3px 12px #05190938;gap:6px;pointer-events:auto;padding:5px 11px;border-radius:16px;white-space:nowrap;letter-spacing:.03em}
-#pins button::after{content:"";position:absolute;width:1.5px;top:100%;height:15px;background:#fff}
-#pins button::before{content:"";position:absolute;top:calc(100% + 12px);width:7px;height:7px;background:#0e7459;border:2px solid white;border-radius:50%;box-shadow:0 0 6px #33463355}
+#pins button::after{content:"";position:absolute;width:1.5px;top:100%;height:calc(15px + var(--rise));background:#fff}
+#pins button::before{content:"";position:absolute;top:calc(100% + 12px + var(--rise));width:7px;height:7px;background:#0e7459;border:2px solid white;border-radius:50%;box-shadow:0 0 6px #33463355}
+#pins button::before,#pins button::after{transform:translateX(var(--stem))}
+#pins button.below::after{top:auto;bottom:100%}
+#pins button.below::before{top:auto;bottom:calc(100% + 12px)}
 #pins button:hover{background:var(--green);color:white}
 #side{position:absolute;top:50%;transform:translateY(-50%);right:var(--pad);display:grid;justify-items:center;gap:12px}
 .tray,#north,#restore{background:var(--paper);border-radius:24px;box-shadow:0 3px 20px #0e231e24}
@@ -127,3 +130,9 @@ body.clean #stick{display:none}
 @media(max-width:410px){.tools .repo{display:none}}
 @media(max-width:385px){.tools{gap:0}.tools>*{width:29px}.brand{font-size:16px}.brand small{font-size:7.5px}}
 @media(max-width:335px){.tools #full{display:none}}
+
+.venues{list-style:none;margin:10px 0 12px;padding:0 0 0 12px;border-left:2px solid #b5cdbd;font-size:13px;line-height:2.1}
+.venues a,#guide p a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+#cards span small{display:block;color:#ffe6b9;font:600 10px/1.35 Arial;letter-spacing:.07em}
+body[data-screen=film] #cards span{background:linear-gradient(transparent,#071f1ee0);padding:13px 5px 6px 7px}
+@media(max-width:810px),(max-height:590px){body[data-screen=film] #cards span{font-size:11px;letter-spacing:0}}

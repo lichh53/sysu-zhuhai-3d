@@ -64,7 +64,7 @@ export async function createWorld(el,onPin){
  const pins=labels.map(([text,id,x,y,z])=>{
   const b=document.createElement('button')
   b.textContent=text;b.addEventListener('click',()=>onPin(id));nameBox.append(b)
-  return [b,id,vec([x,y,z])]
+  return [b,id,vec([x,y,z]),Math.ceil(text.length*13.5)+24]
  })
  const needle=document.getElementById('needle')
  function light(next){
@@ -82,14 +82,29 @@ export async function createWorld(el,onPin){
  light(false)
  function updatePins(dist){
   const placed=[]
-  for(const [b,id,v] of pins){
+  for(const [b,id,v,w] of pins){
    const p=v.clone().project(camera)
-   const x=width*(1+p.x)*.5,y=height*(1-p.y)*.5-43
-   const collision=placed.some(([a,c])=>Math.abs(a-x)<(mobile.matches?95:89)&&Math.abs(c-y)<56)
-   b.hidden=!showNames || walk || paused || dist<132 || p.z>1 || p.z<0 || x<58 || x>width-91 || y<12 || y>height-57 || collision || (mobile.matches && placed.length>3)
+   const x=width*(1+p.x)*.5,y=height*(1-p.y)*.5
+   // The museum and the current library are neighbours. Draw the latter's
+   // label below its roof so that each dot stays on its own building.
+   const below=id===13
+   const rise=id===5?30:0
+   const top=y+(below?17:-47-rise)
+   const offset=mobile.matches && id===12?-23:0
+   const left=x-w/2+offset
+   const collision=placed.some(([a,c,n,px,py])=>{
+    const boxOverlap=left<a+n+7 && a<left+w+7 && Math.abs(c-top)<40
+    const coversDot=px>left-8 && px<left+w+8 && py>top-8 && py<top+38
+    const dotBehind=x>a-8 && x<a+n+8 && y>c-8 && y<c+38
+    return boxOverlap || coversDot || dotBehind
+   })
+   b.hidden=!showNames || walk || paused || dist<132 || p.z>1 || p.z<0 || left<5 || left+w>width-58 || top<12 || top>height-56 || collision || (mobile.matches && placed.length>=4)
    if(!b.hidden){
-    b.style.transform='translate(-50%,0) translate('+Math.round(x)+'px,'+Math.round(y)+'px)'
-    placed.push([x,y])
+    b.classList.toggle('below',below)
+    b.style.setProperty('--rise',rise+'px')
+    b.style.setProperty('--stem',-offset+'px')
+    b.style.transform='translate(-50%,0) translate('+Math.round(x+offset)+'px,'+Math.round(top)+'px)'
+    placed.push([left,top,w,x,y])
    }
   }
   needle.style.transform='rotate('+(-orbit.getAzimuthalAngle())+'rad)'

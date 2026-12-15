@@ -30,6 +30,7 @@ function info(i,scroll=true){
 function play(){video.play().catch(()=>{})}
 // Some static HTTP servers cannot satisfy byte ranges. On the first seek
 // in that case, turn one complete response into a local, seekable URL.
+const movieUrl=$('a[download]')?.href
 let localSource=null, seekId=0, waiting=false
 async function seek(i){
  const id=++seekId,t=i*5
@@ -41,7 +42,7 @@ async function seek(i){
   video.pause()
   $('#caption').textContent='正在准备章节跳转…'
   try{
-   if(!localSource)localSource=fetch('assets/zhuhai.mp4').then(r=>{
+   if(!localSource)localSource=fetch(movieUrl).then(r=>{
     if(!r.ok)throw Error('HTTP '+r.status)
     return r.blob()
    }).then(b=>URL.createObjectURL(b))
@@ -78,11 +79,16 @@ function setScreen(next){
   im.alt=''
  im.src='assets/'+(screen==='film'?'f':screen==='walk'?'w':'v')+i+'.jpg'
   const span=document.createElement('span')
-  span.textContent=(next==='film'?num(i*5)+'″  ':'')+a[0]
+  span.textContent=a[0]
+  if(next==='film'){
+   const time=document.createElement('small')
+   time.textContent='00:'+num(i*5)
+   span.prepend(time)
+  }
   b.append(im,span);b.onclick=()=>choose(i);cards.append(b)
  })
  if(screen==='film'){
-  if(!video.src){video.src='assets/zhuhai.mp4';video.currentTime=last.film*5}
+  if(!video.src){video.src=movieUrl;video.currentTime=last.film*5}
   info(last.film);play()
  }else{
   startModel()
@@ -150,7 +156,7 @@ function startModel(){
  $('#load').hidden=true
 }).catch(e=>{
  console.error(e)
- $('#load').innerHTML='三维模型未能载入，请检查网络和 WebGL 2。<button>直接看短片 →</button> 或 <a href="atlas.html">看静态图册</a>'
+ $('#load').innerHTML='三维模型未能载入，请检查网络和 WebGL 2。<button>直接看短片 →</button> 或 <a href="atlas.html?v=3">看静态图册</a>'
  if(HAS_MOVIE)$('#load button').onclick=()=>setScreen('film')
  else $('#load').textContent='三维模型未能载入，请检查网络和 WebGL 2。'
 })

@@ -698,7 +698,7 @@ link((922, 913), (939, 921), 8, 11)
 link((939, 921), (944, 873), 7, 8)
 
 
-# East gate and tree-lined forecourt
+# Concept gate and tree-lined forecourt near Zhongshan Square
 def arch(x, y, z, t, r, width, c):
     for k in range(22):
         pts0 = []
@@ -822,7 +822,7 @@ gallery(*pos(924, 786, 24.5, 0, 0.225), 0.225)
 finish("Haiqin")
 
 
-# Teaching complex, library and museum
+# Teaching complex and the two rotundas shown as planned on the 2024 campus map
 def rotunda(x, y, r, h):
     built(x, y, r * 1.9, r * 1.9, 0)
     area(disk(x, y, r + 4), plaza, 255)
@@ -876,8 +876,9 @@ for i in range(5):
             box(x + 7 * j + (k - 3) * 0.2, y + 5 * k - 15, 0, 1.2, 0.52, 9, white, -0.04)
     box(x, y + 16.5, 0, 16.8, 3.2, 10, 0xCE7656, -0.04)
     box(x, y + 16.5, 10, 17.1, 3.6, 0.4, white, -0.04)
-rotunda(760, 543, 19.8, 11.3)
-rotunda(770, 777, 18.4, 10.6)
+rotunda(760, 543, 19.8, 11.3)  # 206, planned library
+rotunda(770, 777, 18.4, 10.6)  # 203, planned museum
+# 202, current library with two south-facing wings
 link((768, 807), (751, 823), 9, 14, stone, white, False, flat=True)
 link((770, 807), (790, 823), 9, 14, stone, white, False, flat=True)
 cylinder(715, 744, 0.1, 13, 5.5, stone, 48, 14, 1.16)

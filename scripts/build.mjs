@@ -7,7 +7,7 @@ for(const file of ['mark.svg','style.css'])await copyFile('src/'+file,'docs/'+fi
 let html=await readFile('src/index.html','utf8')
 if(complete)await copyFile('src/atlas.html','docs/atlas.html')
 else html=html.replace(/.*data-mode="film".*\n/,'').replace(/.*class="atlas".*\n/,'')
- .replace(/.*class="film-guide".*\n/,'').replace(/<a href="assets\/zhuhai.mp4".*?<\/a>/,'')
+ .replace(/.*class="film-guide".*\n/,'').replace(/<a href="assets\/zhuhai.mp4[^"]*".*?<\/a>/,'')
 await writeFile('docs/index.html',html)
 await copyFile('node_modules/three/LICENSE','licenses/three.txt')
 await build({entryPoints:['src/app.js'],outfile:'docs/app.js',bundle:true,minify:true,
